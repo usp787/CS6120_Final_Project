@@ -1,0 +1,112 @@
+{
+  "all": {
+    "items": 840,
+    "failed_requests": 0,
+    "unusable": 0,
+    "entry_numbers_in_text": 0,
+    "handed_off_no_on_topic_entry": 0,
+    "answers_citing_off_topic_entry": 0,
+    "latency_s_mean": 7.81,
+    "latency_s_p95": 12.785,
+    "completion_tokens_mean": 178.2,
+    "wall_s": 140.5,
+    "tokens_per_s": 1064.9
+  },
+  "gold": {
+    "n": 280,
+    "answered": 0.946,
+    "cites_gold": 0.925,
+    "cites_gold_when_answered": 0.977,
+    "citation_precision": 0.846,
+    "cites_only_gold": 0.838,
+    "answer_with_uncited_factual_sentence": 0.026,
+    "answer_citing_courtesy_sentence": 0.234,
+    "words_mean": 81.0,
+    "cites_gold_by_position": {
+      "1": 0.926,
+      "2": 0.94,
+      "3": 0.911
+    },
+    "by_intent": {
+      "activate_my_card": {
+        "n": 40,
+        "answered": 0.9,
+        "cites_gold": 0.825
+      },
+      "cancel_transfer": {
+        "n": 40,
+        "answered": 0.9,
+        "cites_gold": 0.875
+      },
+      "card_swallowed": {
+        "n": 40,
+        "answered": 0.975,
+        "cites_gold": 0.975
+      },
+      "cash_withdrawal_not_recognised": {
+        "n": 40,
+        "answered": 1.0,
+        "cites_gold": 0.975
+      },
+      "lost_or_stolen_card": {
+        "n": 40,
+        "answered": 0.95,
+        "cites_gold": 0.925
+      },
+      "passcode_forgotten": {
+        "n": 40,
+        "answered": 0.9,
+        "cites_gold": 0.9
+      },
+      "terminate_account": {
+        "n": 40,
+        "answered": 1.0,
+        "cites_gold": 1.0
+      }
+    }
+  },
+  "no_gold": {
+    "n": 280,
+    "handed_off": 0.736,
+    "answered_citing": {
+      "activate_card_international_usage": 18,
+      "recover_swallowed_card": 17,
+      "block_card": 12,
+      "cancel_card": 9,
+      "dispute_ATM_withdrawal": 9,
+      "set_up_password": 8,
+      "check_recent_transactions": 5,
+      "find_ATM": 4,
+      "cancel_mortgage": 1,
+      "activate_card": 1
+    },
+    "handed_off_by_intent": {
+      "activate_my_card": 0.525,
+      "cancel_transfer": 0.775,
+      "card_swallowed": 0.825,
+      "cash_withdrawal_not_recognised": 0.55,
+      "lost_or_stolen_card": 0.675,
+      "passcode_forgotten": 0.8,
+      "terminate_account": 1.0
+    }
+  },
+  "closed_book": {
+    "n": 280,
+    "answered": 0.954,
+    "words_mean": 75.3
+  },
+  "config": {
+    "model": "qwen3.8-27b",
+    "items": "/scratch/zha.j/cs6120/staging/repo/data/gen_eval/items.jsonl",
+    "n_items": 840,
+    "workers": 48,
+    "sampling": {
+      "temperature": 0.7,
+      "top_p": 0.8,
+      "top_k": 20
+    },
+    "prompt": "v1",
+    "grounded_prompt_sha1": "c83855b13b95",
+    "closed_book_prompt_sha1": "55bf278bedc6"
+  }
+}

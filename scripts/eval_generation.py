@@ -4,17 +4,23 @@
 Runs every item through assistant.generate against a running Qwen server and reports, per condition:
 
 - gold: how often the model answers, cites the gold entry, and cites only the gold entry; how often an answer has a
-  sentence that looks factual but cites nothing; gold citation by the gold entry's position (position bias) and by
-  intent.
+  sentence that looks factual but cites nothing, or cites an entry on a courtesy sentence; gold citation by the gold
+  entry's position (position bias) and by intent.
 - no_gold: how often it hands off, by intent; when it answers anyway, which entries' intents it cited.
 - closed_book: how often it answers, and how long the replies are.
-- all: failed requests, unusable outputs (bad JSON, truncated), entry numbers written in the text, latency, tokens.
+- all: failed requests, unusable outputs (bad JSON, truncated), entry numbers written in the text, latency, tokens;
+  for screened prompts (v3), answers handed off because no entry was on topic, and answers citing an entry the model
+  didn't list as on topic.
+
+"Answers" are replies that aren't handed off (`Reply.handoff`), which is what the pipeline acts on.
 
 Writes replies.jsonl (every item with its reply), summary.json, and handrate.csv: a sample of answered gold items with
-the entries' text, for rating faithfulness and helpfulness by hand. Needs pandas (the rag env) for the entries.
+the entries' text, for rating faithfulness and helpfulness by hand. The sample is drawn in a fixed order of items, so
+runs with different prompts mostly sample the same items. Needs pandas (the rag env) for the entries.
 
     # on Explorer, as a batch job (starts Qwen, runs this, stops); results in /scratch/$USER/cs6120/run/gen_eval_<job>/
     RUN_CMD='python scripts/eval_generation.py' bash slurm/submit_qwen.sh h200 run
+    # results in gen_eval_<job>_<items file>_<prompt>/, for example gen_eval_12254638_items_v1/
     # against a running server, e.g. through the SSH tunnel, on the first 30 items:
     python scripts/eval_generation.py --limit 30 --out-dir results/try
 """
@@ -44,6 +50,9 @@ def rate(flags) -> float | None:
     return round(sum(flags) / len(flags), 3) if flags else None
 
 
+COURTESY = tuple(w for w in gen.COURTESY if w != "agent")   # "contact an agent at ..." can be a fact from an entry
+
+
 def summarize(recs: list[dict], wall: float) -> dict:
     ok = [r for r in recs if "error" not in r]
     by = defaultdict(list)
@@ -54,6 +63,9 @@ def summarize(recs: list[dict], wall: float) -> dict:
         "items": len(recs), "failed_requests": len(recs) - len(ok),
         "unusable": sum(any(p.startswith(("bad_json", "finish_reason")) for p in r["problems"]) for r in ok),
         "entry_numbers_in_text": sum(any(p.startswith("marker_out_of_range") for p in r["problems"]) for r in ok),
+        "handed_off_no_on_topic_entry": sum("answered_without_on_topic_entry" in r["problems"] for r in ok),
+        "answers_citing_off_topic_entry": sum(any(p.startswith("cited_off_topic") for p in r["problems"])
+                                              for r in ok if not r["handoff"]),
         "latency_s_mean": round(statistics.mean(lat), 2) if lat else None,
         "latency_s_p95": lat[int(0.95 * (len(lat) - 1))] if lat else None,
         "completion_tokens_mean": round(statistics.mean(r["completion_tokens"] for r in ok), 1) if ok else None,
@@ -61,8 +73,8 @@ def summarize(recs: list[dict], wall: float) -> dict:
         "tokens_per_s": round(sum(r["completion_tokens"] for r in ok) / wall, 1) if wall else None}}
 
     gold = by["gold"]
-    answered = [r for r in gold if r["answerable"]]
-    hits = lambda r: bool(set(r["gold_ids"]) & set(r["cited_ids"]))  # noqa: E731
+    answered = [r for r in gold if not r["handoff"]]
+    hits = lambda r: not r["handoff"] and bool(set(r["gold_ids"]) & set(r["cited_ids"]))  # noqa: E731
     cited = sum(len(r["cited_ids"]) for r in answered)
     positions = defaultdict(list)
     intents = defaultdict(list)
@@ -71,27 +83,29 @@ def summarize(recs: list[dict], wall: float) -> dict:
         intents[r["intent"]].append(r)
     out["gold"] = {
         "n": len(gold),
-        "answered": rate(r["answerable"] for r in gold),
+        "answered": rate(not r["handoff"] for r in gold),
         "cites_gold": rate(hits(r) for r in gold),
         "cites_gold_when_answered": rate(hits(r) for r in answered),
         "citation_precision": round(sum(len(set(r["gold_ids"]) & set(r["cited_ids"])) for r in answered) / cited, 3)
         if cited else None,
         "cites_only_gold": rate(set(r["cited_ids"]) == set(r["gold_ids"]) for r in answered),
         "answer_with_uncited_factual_sentence": rate(r["uncited_sentences"] for r in answered),
+        "answer_citing_courtesy_sentence": rate(any(s["cited"] and any(w in s["text"].lower() for w in COURTESY)
+                                                    for s in r["sentences"]) for r in answered),
         "words_mean": round(statistics.mean(len(r["reply"].split()) for r in gold), 1) if gold else None,
         "cites_gold_by_position": {p: rate(v) for p, v in sorted(positions.items())},
-        "by_intent": {i: {"n": len(v), "answered": rate(r["answerable"] for r in v), "cites_gold": rate(map(hits, v))}
+        "by_intent": {i: {"n": len(v), "answered": rate(not r["handoff"] for r in v), "cites_gold": rate(map(hits, v))}
                       for i, v in sorted(intents.items())},
     }
 
     nog = by["no_gold"]
-    wrong = Counter(r["entry_intents"][r["entry_ids"].index(c)] for r in nog if r["answerable"] for c in r["cited_ids"])
+    wrong = Counter(r["entry_intents"][r["entry_ids"].index(c)] for r in nog if not r["handoff"] for c in r["cited_ids"])
     nog_intents = defaultdict(list)
     for r in nog:
-        nog_intents[r["intent"]].append(not r["answerable"])
+        nog_intents[r["intent"]].append(r["handoff"])
     out["no_gold"] = {
         "n": len(nog),
-        "handed_off": rate(not r["answerable"] for r in nog),
+        "handed_off": rate(r["handoff"] for r in nog),
         "answered_citing": dict(wrong.most_common()),
         "handed_off_by_intent": {i: rate(v) for i, v in sorted(nog_intents.items())},
     }
@@ -99,15 +113,16 @@ def summarize(recs: list[dict], wall: float) -> dict:
     cb = by["closed_book"]
     out["closed_book"] = {
         "n": len(cb),
-        "answered": rate(r["answerable"] for r in cb),
+        "answered": rate(not r["handoff"] for r in cb),
         "words_mean": round(statistics.mean(len(r["reply"].split()) for r in cb), 1) if cb else None,
     }
     return out
 
 
 def write_handrate(path: Path, recs: list[dict], entries: dict, n: int, seed: int) -> int:
-    pool = [r for r in recs if r["condition"] == "gold" and "error" not in r and r["answerable"]]
-    sample = sorted(random.Random(seed).sample(pool, min(n, len(pool))), key=lambda r: r["item"])
+    gold = sorted((r for r in recs if r["condition"] == "gold"), key=lambda r: r["item"])
+    random.Random(seed).shuffle(gold)                    # a fixed order, then the first n that were answered
+    sample = sorted([r for r in gold if "error" not in r and not r["handoff"]][:n], key=lambda r: r["item"])
     with open(path, "w", encoding="utf-8-sig", newline="") as f:          # -sig: Excel opens it as UTF-8
         w = csv.writer(f)
         w.writerow(["item", "intent", "query", "reply", "entries",
@@ -123,13 +138,16 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--items", type=Path, default=REPO / "data" / "gen_eval" / "items.jsonl")
     ap.add_argument("--endpoint", help="endpoint file from a server job (default: $QWEN_ENDPOINT, or QWEN_* vars)")
-    ap.add_argument("--out-dir", type=Path, help="default: gen_eval_<job> in $QWEN_RUN_DIR")
+    ap.add_argument("--prompt", choices=sorted(gen.PROMPTS), default=gen.PROMPT,
+                    help=f"version of the grounded prompt (default {gen.PROMPT})")
+    ap.add_argument("--out-dir", type=Path,
+                    help="default: gen_eval_<job>_<items file>_<prompt> in $QWEN_RUN_DIR")
     ap.add_argument("--workers", type=int, default=48, help="requests in flight at once")
     ap.add_argument("--limit", type=int, help="only the first N items (they alternate between conditions)")
     ap.add_argument("--handrate", type=int, default=100, help="answered gold items to sample for rating by hand")
     args = ap.parse_args()
-    out_dir = args.out_dir or (os.environ.get("QWEN_RUN_DIR") and
-                               Path(os.environ["QWEN_RUN_DIR"]) / f"gen_eval_{os.environ.get('QWEN_JOB', 'local')}")
+    out_dir = args.out_dir or (os.environ.get("QWEN_RUN_DIR") and Path(os.environ["QWEN_RUN_DIR"]) /
+                               f"gen_eval_{os.environ.get('QWEN_JOB', 'local')}_{args.items.stem}_{args.prompt}")
     if not out_dir:
         ap.error("give --out-dir, or run inside a server job (QWEN_RUN_DIR)")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -138,13 +156,15 @@ def main() -> int:
     items = [json.loads(line) for line in open(args.items, encoding="utf-8")][:args.limit]
     entries = {e["id"]: e for e in bitext_entries()}
     pairs = [(it["query"], [entries[i] for i in it["entry_ids"]]) for it in items]
-    print(f"{len(items)} items, {args.workers} at a time, server {client.base_url}", flush=True)
+    print(f"{len(items)} items from {args.items.name}, prompt {args.prompt}, {args.workers} at a time, "
+          f"server {client.base_url}", flush=True)
 
-    gen.generate("Hello", next((e for _, e in pairs if e), []), client)    # warm-up: compiles the JSON grammar
+    gen.generate("Hello", next((e for _, e in pairs if e), []), client, prompt=args.prompt)  # compiles the grammar
     results: list = [None] * len(pairs)
     t0 = time.perf_counter()
     with cf.ThreadPoolExecutor(args.workers) as pool:
-        futures = {pool.submit(gen.generate, q, ents, client): k for k, (q, ents) in enumerate(pairs)}
+        futures = {pool.submit(gen.generate, q, ents, client, prompt=args.prompt): k
+                   for k, (q, ents) in enumerate(pairs)}
         for done, f in enumerate(cf.as_completed(futures), 1):
             k = futures[f]
             try:
@@ -161,14 +181,15 @@ def main() -> int:
             recs.append({**it, "error": f"{type(r).__name__}: {r}"})
         else:
             recs.append({**it, **r.to_dict(),
-                         "uncited_sentences": gen.uncited_sentences(r) if it["entry_ids"] and r.answerable else []})
+                         "uncited_sentences": gen.uncited_sentences(r) if it["entry_ids"] and not r.handoff else []})
     with open(out_dir / "replies.jsonl", "w", encoding="utf-8", newline="\n") as f:
         for rec in recs:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     summary = summarize(recs, wall)
     summary["config"] = {
         "model": client.model, "items": str(args.items), "n_items": len(items), "workers": args.workers,
-        "sampling": gen.SAMPLING, "grounded_prompt_sha1": hashlib.sha1(gen.GROUNDED_SYSTEM.encode()).hexdigest()[:12],
+        "sampling": gen.SAMPLING, "prompt": args.prompt,
+        "grounded_prompt_sha1": hashlib.sha1(gen.PROMPTS[args.prompt].encode()).hexdigest()[:12],
         "closed_book_prompt_sha1": hashlib.sha1(gen.CLOSED_BOOK_SYSTEM.encode()).hexdigest()[:12]}
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     n_rate = write_handrate(out_dir / "handrate.csv", recs, entries, args.handrate, seed=0)
@@ -177,10 +198,14 @@ def main() -> int:
     print(f"\nall: {a['items']} items in {a['wall_s']} s ({a['tokens_per_s']} tokens/s); failed {a['failed_requests']}, "
           f"unusable {a['unusable']}, entry numbers in text {a['entry_numbers_in_text']}; "
           f"latency mean {a['latency_s_mean']} s, p95 {a['latency_s_p95']} s")
+    if args.prompt in gen.SCREENED:
+        print(f"screened: handed off with no on-topic entry {a['handed_off_no_on_topic_entry']}, "
+              f"answers citing an off-topic entry {a['answers_citing_off_topic_entry']}")
     print(f"gold ({g['n']}): answered {g['answered']}, cites gold {g['cites_gold']} "
           f"({g['cites_gold_when_answered']} of answers), citation precision {g['citation_precision']}, "
           f"cites only gold {g['cites_only_gold']}, answers with an uncited factual sentence "
-          f"{g['answer_with_uncited_factual_sentence']}, {g['words_mean']} words")
+          f"{g['answer_with_uncited_factual_sentence']}, citing a courtesy sentence "
+          f"{g['answer_citing_courtesy_sentence']}, {g['words_mean']} words")
     print(f"  cites gold by gold position: {g['cites_gold_by_position']}")
     for i, v in g["by_intent"].items():
         print(f"  {i:32} n={v['n']:3}  answered {v['answered']}  cites gold {v['cites_gold']}")

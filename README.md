@@ -58,7 +58,7 @@ All three public datasets are committed with the repo, so every script and teamm
 | [data/banking77/](data/banking77/) | `train.parquet`, `test.parquet` (columns `text` and `label`, an intent id 0–76); `labels.csv` (intent id → name, for example `0,activate_my_card`); `README.md` (the dataset card) |
 | [data/bitext_banking/](data/bitext_banking/) | `bitext_retail_banking.parquet` (columns `instruction`, `response`, `intent`, `category`, `tags`); `README.md` (the dataset card); `intent_map.csv` (ours: Bitext intent → BANKING77 intent) |
 | [data/banking77_oos/](data/banking77_oos/) | `train.parquet`, `valid.parquet`, `test.parquet` (columns `text`, `label`, `kind`, `intent`); `README.md` (ours: sources, splits, how to use it) |
-| [data/gen_eval/](data/gen_eval/) | `items.jsonl` (ours): the generation test set, built by `scripts/build_gen_testset.py` (see Evaluation plan) |
+| [data/gen_eval/](data/gen_eval/) | `items.jsonl` (ours): the generation test set; `dev.jsonl` (ours): the same design on BANKING77 training queries, for comparing prompts. Both are built by `scripts/build_gen_testset.py` (see Evaluation plan) |
 
 - **BANKING77** is the Hugging Face version at revision `1846984`, and both parquet files match Hugging Face's SHA-256 hashes. Two intent names are spelled as in the original: `Refund_not_showing_up` and `reverted_card_payment?`.
 - **Bitext** is the Hugging Face version at revision `3e36210`, byte for byte (SHA-256 checked).
@@ -154,6 +154,8 @@ To test generation on its own, [data/gen_eval/items.jsonl](data/gen_eval/items.j
 
 Entries are chosen the way a simple retriever would choose them, by TF-IDF similarity between the query and the entries' questions, so the distractors are the most similar other intents. In 119 of the 280 gold items, a distractor is more similar to the query than the gold entry is.
 
+A development set, [data/gen_eval/dev.jsonl](data/gen_eval/dev.jsonl), is built the same way from 40 BANKING77 training queries per intent, none of them also a test query. Prompt versions are compared on it, so they aren't tuned on the test set.
+
 **First results (11/30, Qwen 3.8 27B on one H200; [results/gen_eval/2026-11-30_job12254638/](results/gen_eval/2026-11-30_job12254638/)):**
 
 | Condition | Result |
@@ -163,11 +165,31 @@ Entries are chosen the way a simple retriever would choose them, by TF-IDF simil
 | closed_book (280) | Answers 95.4%, with no source anyone can check |
 | All 840 | 138 s in total, 48 requests at a time; no failed requests or unusable outputs |
 
-What to work on next:
+What the first run showed:
 
-- **Stretching near-miss entries.** In no_gold items, the model often adapts an entry about a neighbouring request, so the reply cites an entry that doesn't quite say what the sentence says (for example, an entry on blocking a card cited for "freeze my old card and ship a new one"). The 100 replies in `handrate.csv` will measure how often this happens with the gold entry present; the prompt and the retrieval-confidence threshold both need to target it.
+- **Near-miss entries.** In no_gold items, the model often answers from an entry about a neighbouring request. Some of these answers are poor: the steps for disputing a charge given for "I paid from the wrong account", or an entry on activating a card for use abroad given for "how do I activate my new card". Others are reasonable help, such as the steps for cancelling a card given for "my card was stolen".
 - **Gold misses are mostly reasonable.** 15 of the 20 are hand-offs on vague queries such as "I want to go back on what I did this morning".
 - **Minor:** 40 of 265 answers also cite an entry on a courtesy sentence ("I can help you with that [1]!"), and a few replies mention "the provided information" despite the prompt.
+
+**Prompt comparison (11/30, job 12255810; [results/gen_eval/2026-11-30_job12255810/](results/gen_eval/2026-11-30_job12255810/)).** We tried two stricter versions of the prompt; all three are in `assistant/generate.py`:
+
+- **v2** adds a rule: an entry answers the question only if it is about the same request. Two examples that aren't from the data illustrate it (raising vs. lowering a credit limit; a savings vs. a business account). It also asks for no general advice when no entry fits.
+- **v3** is v2 plus a screening step: before the reply, the model writes down the customer's request and the numbers of the entries about it, and may cite only those.
+
+The choice was made on the dev set, by a rule fixed before the run: switch from v1 only if citing the gold entry falls by no more than 3 points. The test set was run for all three, for reporting.
+
+| Prompt | Gold: cites the gold entry (dev / test) | No gold: hands off (dev / test) | Answers citing only the gold entry | Answers citing a courtesy sentence | Words |
+|---|---|---|---|---|---|
+| v1 | 93.6% / 92.5% | 74.6% / 73.6% | 80% / 84% | 21% / 23% | 82 / 81 |
+| v2 | 77.9% / 79.3% | 90.0% / 90.4% | 88% / 90% | 14% / 16% | 70 / 70 |
+| v3 | 78.6% / 75.7% | 86.4% / 86.8% | 91% / 89% | 7% / 7% | 67 / 67 |
+
+- **Both stricter prompts trade answers for hand-offs; neither tells the two cases apart better.** Hand-offs when the gold entry is missing rise by about 15 points, and gold citations when it's there fall by about 15. On the dev set, the two rates add up to 168 for both v1 and v2. **v1 stays in use.**
+- **Many of v2's extra hand-offs are wrong.** On the dev set, v2 hands off 44 gold items that v1 answered. Among them are "I want to start using my card" with the card-activation entry, and "I can't find my card!" with the entry on locking a card. Of the near-miss answers it removes, some were poor and some were reasonable help.
+- **The no_gold score counts reasonable answers as failures.** It assumes every answer without the gold entry is wrong, but some other intents' entries do help, such as cancelling a card when it was stolen. To tune the hand-off, we need to know which answers are acceptable. That means labelling, for each query intent, which other intents' entries are acceptable, or rating those answers by hand.
+- **v3's output sometimes never finishes.** In 5–8% of gold items, it wrote newlines after `"answerable"` until it ran out of tokens, and those replies count as hand-offs. v1 and v2 never did this.
+- **Run to run, v1 repeats within a point.** It cites the gold entry in 92.5% of test items (92.9% in the first run) and hands off 73.6% in both runs.
+- **Some Bitext answers name a card brand from the question.** For example, the answer to "my amex ws stolen" says to call American Express customer service, and v1 repeated that. The FAQ builder should drop or reword such entries.
 
 ## Status (11/30)
 
@@ -185,7 +207,9 @@ Setup on Explorer is done, and the data and the generation step have started.
 - [x] Grounded reply generation, first version: JSON output with checked citations, hand-off, and a smoke test that passes on an H200
 - [x] Sentence-by-sentence citations: in the smoke test, every sentence that states a fact cites its entry
 - [x] Generation test set (840 items) and first batch evaluation (11/30)
-- [ ] Rate the 100 replies in `handrate.csv` by hand; tighten the prompt against answering from near-miss entries
+- [ ] **Waiting (11/30):** hand ratings (faithfulness, helpfulness) of the 100 replies in [results/gen_eval/2026-11-30_job12254638/handrate.csv](results/gen_eval/2026-11-30_job12254638/handrate.csv), by the team (prompt v1, still the one in use)
+- [x] Tried two stricter prompts against near-miss answers (11/30): both trade answers for hand-offs, so v1 stays (see Prompt comparison)
+- [ ] Decide how to judge near-miss answers: label which other intents' entries are acceptable for each query intent, or rate them by hand
 - [ ] Reply and hand-off evaluation
 - [ ] End-to-end demo UI with citation links
 - [ ] Later, optional: faster Qwen replies with its multi-token prediction layer (`MTP=2`)
@@ -201,7 +225,7 @@ Everything runs as SLURM jobs from the repo root on Explorer. Large files live i
 | 3. Qwen smoke test | `sbatch slurm/serve_qwen.slurm` | H200 (`gpu-short`) | Starts Qwen, runs `scripts/smoke_qwen.py`, stops |
 | 4. Qwen server | `bash slurm/submit_qwen.sh h200 serve` | H200 (`gpu-short`), 2 h | Serves an OpenAI-compatible API; the job log prints the SSH tunnel command |
 | 5. Generation smoke test | `RUN_CMD='python scripts/smoke_generate.py' bash slurm/submit_qwen.sh h200 run` | H200 (`gpu-short`), ~5 min once compiled | Starts Qwen, checks grounded replies (JSON, citations, hand-off) and a burst of 32, stops |
-| 6. Generation evaluation | `RUN_CMD='python scripts/eval_generation.py' bash slurm/submit_qwen.sh h200 run` | H200 (`gpu-short`) | Starts Qwen, generates replies for the 840 test items, writes `replies.jsonl`, `summary.json` and `handrate.csv` to `/scratch/$USER/cs6120/run/gen_eval_<job>/`, stops |
+| 6. Generation evaluation | `RUN_CMD='python scripts/eval_generation.py' bash slurm/submit_qwen.sh h200 run` | H200 (`gpu-short`), ~7 min | Starts Qwen, generates replies for the 840 test items, writes `replies.jsonl`, `summary.json` and `handrate.csv` to `/scratch/$USER/cs6120/run/gen_eval_<job>_items_v1/`, stops. Add `--items data/gen_eval/dev.jsonl` for the dev set, or `--prompt v2` for another prompt version |
 
 For an A100 80GB instead, use `a100` in place of `h200`.
 

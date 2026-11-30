@@ -1,0 +1,107 @@
+{
+  "all": {
+    "items": 840,
+    "failed_requests": 0,
+    "unusable": 0,
+    "entry_numbers_in_text": 0,
+    "handed_off_no_on_topic_entry": 0,
+    "answers_citing_off_topic_entry": 0,
+    "latency_s_mean": 7.42,
+    "latency_s_p95": 13.095,
+    "completion_tokens_mean": 153.8,
+    "wall_s": 132.9,
+    "tokens_per_s": 972.1
+  },
+  "gold": {
+    "n": 280,
+    "answered": 0.807,
+    "cites_gold": 0.793,
+    "cites_gold_when_answered": 0.982,
+    "citation_precision": 0.902,
+    "cites_only_gold": 0.898,
+    "answer_with_uncited_factual_sentence": 0.018,
+    "answer_citing_courtesy_sentence": 0.155,
+    "words_mean": 69.9,
+    "cites_gold_by_position": {
+      "1": 0.789,
+      "2": 0.774,
+      "3": 0.812
+    },
+    "by_intent": {
+      "activate_my_card": {
+        "n": 40,
+        "answered": 0.825,
+        "cites_gold": 0.775
+      },
+      "cancel_transfer": {
+        "n": 40,
+        "answered": 0.625,
+        "cites_gold": 0.625
+      },
+      "card_swallowed": {
+        "n": 40,
+        "answered": 0.975,
+        "cites_gold": 0.975
+      },
+      "cash_withdrawal_not_recognised": {
+        "n": 40,
+        "answered": 0.925,
+        "cites_gold": 0.875
+      },
+      "lost_or_stolen_card": {
+        "n": 40,
+        "answered": 0.7,
+        "cites_gold": 0.7
+      },
+      "passcode_forgotten": {
+        "n": 40,
+        "answered": 0.6,
+        "cites_gold": 0.6
+      },
+      "terminate_account": {
+        "n": 40,
+        "answered": 1.0,
+        "cites_gold": 1.0
+      }
+    }
+  },
+  "no_gold": {
+    "n": 280,
+    "handed_off": 0.904,
+    "answered_citing": {
+      "activate_card_international_usage": 11,
+      "set_up_password": 8,
+      "cancel_card": 4,
+      "recover_swallowed_card": 3,
+      "block_card": 3
+    },
+    "handed_off_by_intent": {
+      "activate_my_card": 0.725,
+      "cancel_transfer": 1.0,
+      "card_swallowed": 1.0,
+      "cash_withdrawal_not_recognised": 0.875,
+      "lost_or_stolen_card": 0.925,
+      "passcode_forgotten": 0.8,
+      "terminate_account": 1.0
+    }
+  },
+  "closed_book": {
+    "n": 280,
+    "answered": 0.954,
+    "words_mean": 75.0
+  },
+  "config": {
+    "model": "qwen3.8-27b",
+    "items": "/scratch/zha.j/cs6120/staging/repo/data/gen_eval/items.jsonl",
+    "n_items": 840,
+    "workers": 48,
+    "sampling": {
+      "temperature": 0.7,
+      "top_p": 0.8,
+      "top_k": 20
+    },
+    "prompt": "v2",
+    "grounded_prompt_sha1": "cc33c3af83d1",
+    "closed_book_prompt_sha1": "55bf278bedc6"
+  }
+}

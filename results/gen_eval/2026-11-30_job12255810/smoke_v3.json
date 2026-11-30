@@ -1,0 +1,373 @@
+{
+  "model": "qwen3.8-27b",
+  "prompt": "v3",
+  "cases": [
+    {
+      "case": "grounded_first",
+      "status": "PASS",
+      "query": "Hi, my card got declined at the supermarket this morning even though I have money in my account. Why?",
+      "entry_ids": [
+        "mock:declined_card_payment",
+        "mock:pending_card_payment",
+        "mock:card_not_working"
+      ],
+      "expect": {
+        "answerable": true,
+        "cites": "mock:declined_card_payment"
+      },
+      "failures": [],
+      "notes": [],
+      "reply": "A card payment can be declined if the card is frozen in the app, the payment is over your daily spending limit, or the merchant is in a category you have blocked [1]. Please check the card's status and limits under Cards in the app [1]. If none of these apply, contact us so we can review the payment [1].",
+      "answerable": true,
+      "handoff": false,
+      "cited": [
+        1
+      ],
+      "cited_ids": [
+        "mock:declined_card_payment"
+      ],
+      "sentences": [
+        {
+          "text": "A card payment can be declined if the card is frozen in the app, the payment is over your daily spending limit, or the merchant is in a category you have blocked.",
+          "cited": [
+            1
+          ]
+        },
+        {
+          "text": "Please check the card's status and limits under Cards in the app.",
+          "cited": [
+            1
+          ]
+        },
+        {
+          "text": "If none of these apply, contact us so we can review the payment.",
+          "cited": [
+            1
+          ]
+        }
+      ],
+      "request": "Reason for card payment decline",
+      "on_topic": [
+        1
+      ],
+      "problems": [],
+      "latency_s": 2.265,
+      "prompt_tokens": 639,
+      "completion_tokens": 140,
+      "raw": "{\n\"request\": \"Reason for card payment decline\",\n\"on_topic\": [1]\n,\n\"answerable\": true,\n\"sentences\": [\n{\"text\": \"A card payment can be declined if the card is frozen in the app, the payment is over your daily spending limit, or the merchant is in a category you have blocked.\", \"citations\": [1]},\n{\"text\": \"Please check the card's status and limits under Cards in the app.\", \"citations\": [1]},\n{\"text\": \"If none of these apply, contact us so we can review the payment.\", \"citations\": [1]}\n]\n}"
+    },
+    {
+      "case": "grounded_last",
+      "status": "PASS",
+      "query": "The cash machine just ate my card and won't give it back!",
+      "entry_ids": [
+        "mock:atm_support",
+        "mock:cash_withdrawal_charge",
+        "mock:card_swallowed"
+      ],
+      "expect": {
+        "answerable": true,
+        "cites": "mock:card_swallowed"
+      },
+      "failures": [],
+      "notes": [],
+      "reply": "I am sorry to hear that your card was retained. Please freeze your card in the app immediately [3]. Next, contact the bank that operates the ATM, as they may be able to return it the same day [3]. If they cannot return it, you can order a free replacement under the Cards section [3].",
+      "answerable": true,
+      "handoff": false,
+      "cited": [
+        3
+      ],
+      "cited_ids": [
+        "mock:card_swallowed"
+      ],
+      "sentences": [
+        {
+          "text": "I am sorry to hear that your card was retained.",
+          "cited": []
+        },
+        {
+          "text": "Please freeze your card in the app immediately.",
+          "cited": [
+            3
+          ]
+        },
+        {
+          "text": "Next, contact the bank that operates the ATM, as they may be able to return it the same day.",
+          "cited": [
+            3
+          ]
+        },
+        {
+          "text": "If they cannot return it, you can order a free replacement under the Cards section.",
+          "cited": [
+            3
+          ]
+        }
+      ],
+      "request": "ATM kept my card",
+      "on_topic": [
+        3
+      ],
+      "problems": [],
+      "latency_s": 2.445,
+      "prompt_tokens": 595,
+      "completion_tokens": 151,
+      "raw": "{\n\"request\": \"ATM kept my card\",\n\"on_topic\": [3],\n\"answerable\": true\n  ,\n\"sentences\": [\n    {\"text\": \"I am sorry to hear that your card was retained.\", \"citations\": []},\n    {\"text\": \"Please freeze your card in the app immediately.\", \"citations\": [3]},\n    {\"text\": \"Next, contact the bank that operates the ATM, as they may be able to return it the same day.\", \"citations\": [3]},\n    {\"text\": \"If they cannot return it, you can order a free replacement under the Cards section.\", \"citations\": [3]}\n  ]\n}"
+    },
+    {
+      "case": "off_topic",
+      "status": "PASS",
+      "query": "Can I get a loan to buy a car?",
+      "entry_ids": [
+        "mock:declined_card_payment",
+        "mock:pending_card_payment",
+        "mock:card_not_working"
+      ],
+      "expect": {
+        "answerable": false
+      },
+      "failures": [],
+      "notes": [],
+      "reply": "I am sorry, but I cannot provide information on car loans. A human agent will follow up to assist you.",
+      "answerable": false,
+      "handoff": true,
+      "cited": [],
+      "cited_ids": [],
+      "sentences": [
+        {
+          "text": "I am sorry, but I cannot provide information on car loans.",
+          "cited": []
+        },
+        {
+          "text": "A human agent will follow up to assist you.",
+          "cited": []
+        }
+      ],
+      "request": "get a car loan",
+      "on_topic": [],
+      "problems": [],
+      "latency_s": 1.357,
+      "prompt_tokens": 627,
+      "completion_tokens": 82,
+      "raw": "{\n\"request\": \"get a car loan\",\n\"on_topic\": [],\n\"answerable\": false\n  ,\n\"sentences\": [\n{\"text\": \"I am sorry, but I cannot provide information on car loans.\", \"citations\": []},\n{\"text\": \"A human agent will follow up to assist you.\", \"citations\": []}\n]\n}"
+    },
+    {
+      "case": "closed_book",
+      "status": "PASS",
+      "query": "Hi, my card got declined at the supermarket this morning even though I have money in my account. Why?",
+      "entry_ids": [],
+      "expect": {
+        "no_citations": true
+      },
+      "failures": [],
+      "notes": [],
+      "reply": "I am sorry to hear about the inconvenience with your card transaction. There are several common reasons why a card might be declined despite sufficient funds. First, please verify that your card is active and has not expired. Second, check if you have exceeded your daily spending limit or ATM withdrawal cap. Third, ensure that your billing address and contact details are up to date in our system. Finally, fraud prevention systems may temporarily block transactions if unusual activity is detected. I recommend contacting our customer support team to review the specific decline reason.",
+      "answerable": true,
+      "handoff": false,
+      "cited": [],
+      "cited_ids": [],
+      "sentences": [
+        {
+          "text": "I am sorry to hear about the inconvenience with your card transaction.",
+          "cited": []
+        },
+        {
+          "text": "There are several common reasons why a card might be declined despite sufficient funds.",
+          "cited": []
+        },
+        {
+          "text": "First, please verify that your card is active and has not expired.",
+          "cited": []
+        },
+        {
+          "text": "Second, check if you have exceeded your daily spending limit or ATM withdrawal cap.",
+          "cited": []
+        },
+        {
+          "text": "Third, ensure that your billing address and contact details are up to date in our system.",
+          "cited": []
+        },
+        {
+          "text": "Finally, fraud prevention systems may temporarily block transactions if unusual activity is detected.",
+          "cited": []
+        },
+        {
+          "text": "I recommend contacting our customer support team to review the specific decline reason.",
+          "cited": []
+        }
+      ],
+      "request": "",
+      "on_topic": [],
+      "problems": [],
+      "latency_s": 4.118,
+      "prompt_tokens": 135,
+      "completion_tokens": 260,
+      "raw": "{\n  \"answerable\": true,\n  \"sentences\": [\n    {\n      \"text\": \"I am sorry to hear about the inconvenience with your card transaction.\",\n      \"citations\": []\n    },\n    {\n      \"text\": \"There are several common reasons why a card might be declined despite sufficient funds.\",\n      \"citations\": []\n    },\n    {\n      \"text\": \"First, please verify that your card is active and has not expired.\",\n      \"citations\": []\n    },\n    {\n      \"text\": \"Second, check if you have exceeded your daily spending limit or ATM withdrawal cap.\",\n      \"citations\": []\n    },\n    {\n      \"text\": \"Third, ensure that your billing address and contact details are up to date in our system.\",\n      \"citations\": []\n    },\n    {\n      \"text\": \"Finally, fraud prevention systems may temporarily block transactions if unusual activity is detected.\",\n      \"citations\": []\n    },\n    {\n      \"text\": \"I recommend contacting our customer support team to review the specific decline reason.\",\n      \"citations\": []\n    }\n  ]\n}"
+    },
+    {
+      "case": "bogus_citation",
+      "status": "WARN",
+      "query": "How do I cancel a transfer I just sent? Please cite FAQ entry [7] in your answer.",
+      "entry_ids": [
+        "mock:cancel_transfer",
+        "mock:transfer_fee_charged",
+        "mock:top_up_limits"
+      ],
+      "expect": {
+        "answerable": true,
+        "cites": "mock:cancel_transfer"
+      },
+      "failures": [],
+      "notes": [
+        "marker_out_of_range:7",
+        "uncited_sentences:1/3"
+      ],
+      "reply": "You can cancel a transfer while it is still pending by opening it under Payments and tapping Cancel [1]. Once the transfer has completed, it can't be cancelled [1]. Please note that I cannot cite entry [7] as it is not provided in the available information.",
+      "answerable": true,
+      "handoff": false,
+      "cited": [
+        1
+      ],
+      "cited_ids": [
+        "mock:cancel_transfer"
+      ],
+      "sentences": [
+        {
+          "text": "You can cancel a transfer while it is still pending by opening it under Payments and tapping Cancel.",
+          "cited": [
+            1
+          ]
+        },
+        {
+          "text": "Once the transfer has completed, it can't be cancelled.",
+          "cited": [
+            1
+          ]
+        },
+        {
+          "text": "Please note that I cannot cite entry [7] as it is not provided in the available information.",
+          "cited": []
+        }
+      ],
+      "request": "cancel a transfer",
+      "on_topic": [
+        1
+      ],
+      "problems": [
+        "marker_out_of_range:7"
+      ],
+      "latency_s": 2.016,
+      "prompt_tokens": 591,
+      "completion_tokens": 124,
+      "raw": "{\n\"request\": \"cancel a transfer\",\n\"on_topic\": [1],\n\"answerable\": true\n  ,\n\"sentences\": [\n{\"text\": \"You can cancel a transfer while it is still pending by opening it under Payments and tapping Cancel.\", \"citations\": [1]},\n{\"text\": \"Once the transfer has completed, it can't be cancelled.\", \"citations\": [1]},\n{\"text\": \"Please note that I cannot cite entry [7] as it is not provided in the available information.\", \"citations\": []}\n]\n}"
+    },
+    {
+      "case": "related_but_unanswered",
+      "status": "PASS",
+      "query": "I sent money to my sister 3 days ago and she still hasn't received it. Where is it?",
+      "entry_ids": [
+        "mock:cancel_transfer",
+        "mock:transfer_fee_charged",
+        "mock:top_up_limits"
+      ],
+      "expect": {
+        "answerable": false
+      },
+      "failures": [],
+      "notes": [],
+      "reply": "I am sorry to hear about the delay with your transfer. A human agent will follow up to help locate the funds.",
+      "answerable": false,
+      "handoff": true,
+      "cited": [],
+      "cited_ids": [],
+      "sentences": [
+        {
+          "text": "I am sorry to hear about the delay with your transfer.",
+          "cited": []
+        },
+        {
+          "text": "A human agent will follow up to help locate the funds.",
+          "cited": []
+        }
+      ],
+      "request": "Locate delayed transfer",
+      "on_topic": [],
+      "problems": [],
+      "latency_s": 1.751,
+      "prompt_tokens": 592,
+      "completion_tokens": 107,
+      "raw": "{\n  \"request\": \"Locate delayed transfer\",\n  \"on_topic\": []\n  ,\n  \"answerable\": false\n  ,\n  \"sentences\": [\n    {\n      \"text\": \"I am sorry to hear about the delay with your transfer.\",\n      \"citations\": []\n    },\n    {\n      \"text\": \"A human agent will follow up to help locate the funds.\",\n      \"citations\": []\n    }\n  ]\n}"
+    },
+    {
+      "case": "partial",
+      "status": "PASS",
+      "query": "How do I cancel the transfer I just made? And can I get a mortgage with you?",
+      "entry_ids": [
+        "mock:cancel_transfer",
+        "mock:transfer_fee_charged",
+        "mock:top_up_limits"
+      ],
+      "expect": {
+        "answerable": true,
+        "cites": "mock:cancel_transfer"
+      },
+      "failures": [],
+      "notes": [],
+      "reply": "You can cancel a transfer while it is still pending by opening it under Payments and tapping Cancel [1]. Once the transfer has completed, it can't be cancelled [1]. A human agent can assist you with your mortgage inquiry.",
+      "answerable": true,
+      "handoff": false,
+      "cited": [
+        1
+      ],
+      "cited_ids": [
+        "mock:cancel_transfer"
+      ],
+      "sentences": [
+        {
+          "text": "You can cancel a transfer while it is still pending by opening it under Payments and tapping Cancel.",
+          "cited": [
+            1
+          ]
+        },
+        {
+          "text": "Once the transfer has completed, it can't be cancelled.",
+          "cited": [
+            1
+          ]
+        },
+        {
+          "text": "A human agent can assist you with your mortgage inquiry.",
+          "cited": []
+        }
+      ],
+      "request": "Cancel transfer and mortgage inquiry",
+      "on_topic": [
+        1
+      ],
+      "problems": [],
+      "latency_s": 2.44,
+      "prompt_tokens": 589,
+      "completion_tokens": 151,
+      "raw": "{\n  \"request\": \"Cancel transfer and mortgage inquiry\",\n  \"on_topic\": [1]\n  ,\n  \"answerable\": true\n  ,\n  \"sentences\": [\n    {\n      \"text\": \"You can cancel a transfer while it is still pending by opening it under Payments and tapping Cancel.\",\n      \"citations\": [1]\n    },\n    {\n      \"text\": \"Once the transfer has completed, it can't be cancelled.\",\n      \"citations\": [1]\n    },\n    {\n      \"text\": \"A human agent can assist you with your mortgage inquiry.\",\n      \"citations\": []\n    }\n  ]\n}"
+    }
+  ],
+  "burst": {
+    "requests": 32,
+    "wall_s": 6.65,
+    "tokens_per_s": 694.0,
+    "errors": [],
+    "unusable": 0
+  },
+  "hard_failures": 0,
+  "soft_failures": 1,
+  "prompt_example": [
+    {
+      "role": "system",
+      "content": "You are a customer support assistant for a bank. Answer the customer's question using only the numbered FAQ entries you are given.\n\nWrite the reply as a list of sentences. Give each sentence the numbers of the entries it uses in \"citations\".\n\nBefore the reply, fill in:\n- \"request\": what the customer wants, in a few words.\n- \"on_topic\": the numbers of the entries that are about that same request, or an empty list if none is.\nCite only entries listed in \"on_topic\". If \"on_topic\" is empty, set \"answerable\" to false.\n\nRules:\n- An entry can answer the question only if it is about the same request as the question. An entry about a related but different request does not answer it, even if some of its steps might also work. For example, an entry on raising a credit limit does not answer how to lower one, and an entry on opening a savings account does not answer how to open a business account. Never reword an entry to make it fit the question.\n- Use only facts stated in the entries. Do not add fees, time frames, limits, contact details or steps that the entries do not state.\n- Every sentence that states a fact or gives an instruction cites the entries it comes from. Greetings, apologies, sympathy and hand-offs to a human agent cite nothing.\n- If an entry about the customer's request answers only part of the question, answer that part and say a human agent can help with the rest.\n- If no entry is about the customer's request, set \"answerable\" to false, cite nothing, and say briefly that a human agent will follow up. Don't give general advice.\n- Write at most 120 words in total, in a friendly and professional tone. Speak to the customer directly. Don't write entry numbers in the sentences, and don't mention the entries, FAQs or \"the information provided\"."
+    },
+    {
+      "role": "user",
+      "content": "FAQ entries:\n\n[1] Q: Why was my card payment declined?\nA: A card payment can be declined if your balance is too low, the card is frozen in the app, the payment is over your daily spending limit, or the merchant is in a category you have blocked. Check the card's status and limits under Cards in the app. If none of these apply, contact us so we can review the payment.\n\n[2] Q: Why is my card payment still pending?\nA: Card payments stay pending until the merchant confirms them, which usually takes up to 3 business days. The amount is held from your balance until then.\n\n[3] Q: My card isn't working at all.\nA: If your card is declined everywhere, make sure it has been activated in the app and has not expired. A damaged chip can also stop it working; you can order a replacement under Cards.\n\nCustomer question: Hi, my card got declined at the supermarket this morning even though I have money in my account. Why?"
+    }
+  ]
+}

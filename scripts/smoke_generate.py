@@ -26,7 +26,8 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from assistant.generate import QwenClient, build_messages, generate, uncited_sentences, with_links  # noqa: E402
+from assistant.generate import (PROMPT, PROMPTS, QwenClient, build_messages, generate,  # noqa: E402
+                                uncited_sentences, with_links)
 
 E = {  # mock FAQ entries: id -> (question, answer)
     "mock:declined_card_payment": (
@@ -101,8 +102,8 @@ def check(reply, ents: list[dict], expect: dict) -> list[str]:
            if p.startswith(("bad_json", "finish_reason", "listed_out_of_range", "empty_reply"))]
     if expect.get("no_citations") and reply.cited:
         bad.append(f"cited {reply.cited} with no entries")
-    if "answerable" in expect and reply.answerable != expect["answerable"]:
-        bad.append(f"answerable={reply.answerable}, expected {expect['answerable']}")
+    if "answerable" in expect and reply.handoff == expect["answerable"]:
+        bad.append(f"handoff={reply.handoff}, expected {not expect['answerable']}")
     if "cites" in expect and expect["cites"] not in reply.cited_ids:
         bad.append(f"cited {reply.cited_ids or 'nothing'}, expected {expect['cites']}")
     return bad
@@ -112,33 +113,37 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--endpoint", help="endpoint file from a server job (default: $QWEN_ENDPOINT, or QWEN_* vars)")
     ap.add_argument("--burst", type=int, default=32, help="parallel requests in the throughput test")
-    ap.add_argument("--out", help="JSON results (default: gen_smoke_<job>.json in $QWEN_RUN_DIR, if set)")
+    ap.add_argument("--prompt", choices=sorted(PROMPTS), default=PROMPT,
+                    help=f"version of the grounded prompt (default {PROMPT})")
+    ap.add_argument("--out", help="JSON results (default: gen_smoke_<job>_<prompt>.json in $QWEN_RUN_DIR, if set)")
     args = ap.parse_args()
     client = QwenClient.from_env(args.endpoint)
     out_path = args.out or (os.environ.get("QWEN_RUN_DIR") and
-                            f"{os.environ['QWEN_RUN_DIR']}/gen_smoke_{os.environ.get('QWEN_JOB', 'local')}.json")
-    print(f"server {client.base_url}, model {client.model}")
+                            f"{os.environ['QWEN_RUN_DIR']}/gen_smoke_{os.environ.get('QWEN_JOB', 'local')}_{args.prompt}.json")
+    print(f"server {client.base_url}, model {client.model}, prompt {args.prompt}")
 
     # Warm-up: the first structured-output request compiles its grammar and the server's first requests are slow
     t0 = time.perf_counter()
-    generate("Hello", entries("mock:cancel_transfer"), client)
+    generate("Hello", entries("mock:cancel_transfer"), client, prompt=args.prompt)
     print(f"warm-up {time.perf_counter() - t0:.1f} s")
 
     results, hard_fail, soft_fail = [], 0, 0
     for name, query, ents, expect, hard in CASES:
-        r = generate(query, ents, client)
+        r = generate(query, ents, client, prompt=args.prompt)
         bad = check(r, ents, expect)
         # reported without failing: entry numbers written in the text, and factual-looking sentences with no citation
         notes = [p for p in r.problems if p.startswith(("marker_out_of_range", "uncited"))]
-        if ents and r.answerable:
+        if ents and not r.handoff:
             bare = uncited_sentences(r)
             notes += [f"uncited_sentences:{len(bare)}/{len(r.sentences)}"] if bare else []
         status = "FAIL" if bad and hard else "WARN" if bad or notes else "PASS"
         hard_fail += status == "FAIL"
         soft_fail += status == "WARN"
         issues = "; " + "; ".join(bad + notes) if bad or notes else ""
-        print(f"{status} {name}: answerable={r.answerable} cited={r.cited_ids} problems={r.problems} "
+        print(f"{status} {name}: handoff={r.handoff} cited={r.cited_ids} problems={r.problems} "
               f"{r.latency_s:.2f} s, {r.completion_tokens} tokens{issues}")
+        if r.request or r.on_topic:
+            print(f"     request: {r.request!r}; on topic: {r.on_topic}")
         for x in r.sentences:
             print(f"     {str(x['cited']) if x['cited'] else '[ ]':>6} {x['text']}")
         print(f"     as Markdown: {with_links(r, ents, lambda e: 'faq/' + e['id'])}")
@@ -150,7 +155,8 @@ def main() -> int:
     t0 = time.perf_counter()
     burst = []
     with cf.ThreadPoolExecutor(len(items)) as pool:
-        futures = [pool.submit(generate, q, ents, client, seed=i) for i, (q, ents) in enumerate(items)]
+        futures = [pool.submit(generate, q, ents, client, prompt=args.prompt, seed=i)
+                   for i, (q, ents) in enumerate(items)]
         for f in futures:
             try:
                 burst.append(f.result())
@@ -167,11 +173,11 @@ def main() -> int:
           f"{len(errors)} errors, {len(broken)} unusable replies")
     for e in errors[:3]:
         print(f"     {type(e).__name__}: {e}")
-    summary = {"model": client.model, "cases": results, "burst": {
+    summary = {"model": client.model, "prompt": args.prompt, "cases": results, "burst": {
         "requests": len(items), "wall_s": round(wall, 2), "tokens_per_s": round(tokens / wall, 1),
         "errors": [repr(e) for e in errors], "unusable": len(broken)},
         "hard_failures": hard_fail, "soft_failures": soft_fail,
-        "prompt_example": build_messages(CASES[0][1], CASES[0][2])}
+        "prompt_example": build_messages(CASES[0][1], CASES[0][2], args.prompt)}
     if out_path:
         Path(out_path).write_text(json.dumps(summary, indent=2) + "\n")
         print(f"results: {out_path}")
