@@ -1,0 +1,27 @@
+bitext_intent,bitext_category,banking77_intent,note
+activate_card,CARD,activate_my_card,Same request
+activate_card_international_usage,CARD,,"Enabling a card abroad; no BANKING77 intent (country_support is about where customers can live, card_acceptance about where the card works)"
+apply_for_loan,LOAN,,BANKING77 has no loans
+apply_for_mortgage,LOAN,,BANKING77 has no mortgages
+block_card,CARD,lost_or_stolen_card,"Most questions block a lost or stolen card, and BANKING77's lost_or_stolen_card queries ask to block it; not compromised_card, which is about payments someone else made"
+cancel_card,CARD,,Cancelling one card; terminate_account closes the whole account
+cancel_loan,LOAN,,BANKING77 has no loans
+cancel_mortgage,LOAN,,BANKING77 has no mortgages
+cancel_transfer,TRANSFER,cancel_transfer,"Same request, including money sent to the wrong account"
+check_card_annual_fee,CARD,,BANKING77 has no annual fees
+check_current_balance_on_card,CARD,,Viewing a balance; BANKING77's balance intents are about a balance that didn't update
+check_fees,FEES,,"Where to see account fees in general; BANKING77's fee intents each ask why one specific charge happened"
+check_loan_payments,LOAN,,BANKING77 has no loans
+check_mortgage_payments,LOAN,,BANKING77 has no mortgages
+check_recent_transactions,ACCOUNT,,Viewing a balance or statement
+close_account,ACCOUNT,terminate_account,"Same request (close, cancel or delete an account)"
+create_account,ACCOUNT,,Opening an account; age_limit and country_support ask only who may open one
+customer_service,CONTACT,,No BANKING77 intent
+dispute_ATM_withdrawal,ATM,cash_withdrawal_not_recognised,"Questions are about an ATM withdrawal the customer didn't make; not wrong_amount_of_cash_received"
+find_ATM,FIND,,"Finding a nearby ATM; atm_support asks which ATMs accept the card, which these answers don't cover"
+find_branch,FIND,,No BANKING77 intent
+get_password,PASSWORD,passcode_forgotten,Getting a new password through the reset flow
+human_agent,CONTACT,,"No BANKING77 intent; asks for a person"
+make_transfer,TRANSFER,,"Sending money to someone; transfer_into_account is about adding money to your own account"
+recover_swallowed_card,ATM,card_swallowed,Same request
+set_up_password,PASSWORD,,"Creating a password; close to passcode_forgotten, but the questions don't say it was forgotten"

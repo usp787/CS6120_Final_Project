@@ -12,11 +12,16 @@
 # can still turn it on through chat_template_kwargs), and the default sampling is Qwen's for non-thinking mode.
 #   MODE=smoke  start, run scripts/smoke_qwen.py against it, stop. HOLD_MIN=n keeps the server up n more minutes.
 #   MODE=serve  start, run a one-request check, then serve until the job ends.
+#   MODE=run    start, run the shell command in RUN_CMD from the repo root, stop; the job's exit code is the command's.
+#               The command runs with the rag env first on PATH (module python/3.13.5 loaded), so `python` is that
+#               env's, and finds the server through QWEN_ENDPOINT (the endpoint file); QWEN_RUN_DIR and QWEN_JOB say
+#               where to put results.
 # Each job writes its address and a fresh API key to /scratch/$USER/cs6120/run/qwen_endpoint_<job>.env (readable only
 # by you); serve mode also points qwen_endpoint.env there. The file is removed when the job ends.
 # Plain `sbatch slurm/serve_qwen.slurm` runs a smoke test on an H200 in gpu-short. slurm/submit_qwen.sh switches the
 # GPU and the mode:
 #   bash slurm/submit_qwen.sh h200 smoke     bash slurm/submit_qwen.sh a100 smoke     bash slurm/submit_qwen.sh h200 serve
+#   RUN_CMD='python scripts/smoke_generate.py' bash slurm/submit_qwen.sh h200 run
 # Env knobs: HOLD_MIN (0), MAX_MODEL_LEN (16384), MTP (0 = off; n = draft n tokens with the model's own MTP layer),
 #   VLLM_ENV (Gemma4_kaggle_repo's vllm_host: vLLM 0.19.1)
 # 128G and 16 CPUs: startup peaks near 100 GB with the weights in page cache. On 2026-11-23, 64G on an A100 node
@@ -28,6 +33,7 @@ MODEL=$ROOT/models/Qwen3.8-27B                         # a link to the checked c
 QWEN_REV=1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0
 SERVED=qwen3.8-27b
 VLLM_ENV=${VLLM_ENV:-/scratch/$USER/gemma4/venvs/vllm_host}
+RAG_ENV=$ROOT/venvs/rag                                # MODE=run: the env RUN_CMD's `python` comes from
 PY=$VLLM_ENV/bin/python
 JOB=${SLURM_JOB_ID:-local}
 RUN=$ROOT/run
@@ -35,7 +41,11 @@ VLOG=$RUN/vllm_$JOB.log
 EP=$RUN/qwen_endpoint_$JOB.env
 
 set -euo pipefail
-case $MODE in smoke|serve) ;; *) echo "FAIL: MODE=$MODE; use smoke or serve"; exit 1 ;; esac
+case $MODE in smoke|serve|run) ;; *) echo "FAIL: MODE=$MODE; use smoke, serve or run"; exit 1 ;; esac
+if [ "$MODE" = run ]; then                             # check before spending 5-30 min on startup
+  [ -n "${RUN_CMD:-}" ] || { echo "FAIL: MODE=run needs RUN_CMD, the command to run against the server"; exit 1; }
+  [ -x "$RAG_ENV/bin/python" ] || { echo "FAIL: no rag env at $RAG_ENV; run slurm/build_rag_env.slurm"; exit 1; }
+fi
 mkdir -p "$RUN"
 export HF_HOME=$ROOT/hf_cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 export VLLM_CACHE_ROOT=$ROOT/cache/vllm TRITON_CACHE_DIR=$ROOT/cache/triton      # compile caches stay off the full /home
@@ -92,6 +102,17 @@ nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader
 
 META=(--meta gpu="$GPU_NAME" --meta driver="$DRIVER" --meta node="$(hostname -s)" --meta job="$JOB"
   --meta startup_s="$STARTUP" --meta kv_cache_tokens="${KV:-}" --meta vllm_env="$VLLM_ENV" --meta mtp="$MTP")
+if [ "$MODE" = run ]; then
+  RC=0
+  (
+    set +eu; module load python/3.13.5; set -eu        # the rag env's Python needs the module's libpython
+    export PATH="$RAG_ENV/bin:$PATH" QWEN_ENDPOINT="$EP" QWEN_RUN_DIR="$RUN" QWEN_JOB="$JOB"
+    echo "running: $RUN_CMD"
+    bash -c "$RUN_CMD"
+  ) || RC=$?
+  echo "done $(date -Is) run_exit=$RC"
+  exit "$RC"
+fi
 if [ "$MODE" = smoke ]; then
   RC=0
   "$PY" scripts/smoke_qwen.py --endpoint "$EP" "${META[@]}" --out "$RUN/smoke_$JOB.json" || RC=$?

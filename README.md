@@ -38,9 +38,9 @@ The intents cover common banking issues such as declined card payments, cash wit
 About 26,000 entries, searched as one index. Each entry has a stable id, a question, an answer, its source (ours, or a Bitext row) and the BANKING77 intent(s) it answers. The id is what replies cite and what the demo links to.
 
 - **Our entries** cover all 77 intents.
-- **Bitext entries** are tagged with a BANKING77 intent where one clearly matches, for example `activate_card` → `activate_my_card`, `recover_swallowed_card` → `card_swallowed` and `close_account` → `terminate_account`. Bitext intents with no BANKING77 match, such as loans, mortgages and the branch finder, stay untagged and serve only as distractors.
+- **Bitext entries** are tagged with a BANKING77 intent where one clearly matches. 7 of Bitext's 26 intents do, for example `activate_card` → `activate_my_card`, `recover_swallowed_card` → `card_swallowed` and `close_account` → `terminate_account`; [intent_map.csv](data/bitext_banking/intent_map.csv) gives every decision with its reason (a draft for the team to review). The other 19, such as loans, mortgages and the branch finder, stay untagged and serve only as distractors.
 - **Relevance, for evaluation:** an entry is relevant to a query when it is tagged with the query's BANKING77 intent.
-- Bitext has about 1,000 pairs per intent, and its answers contain placeholders such as `{{Customer Support Phone Number}}`. We fill the placeholders with fixed values for a fictional bank before indexing, so replies never show them.
+- **Bitext is generated text.** Each intent has about 1,000 rephrasings of one request, including versions with typos (tag `Z`) and offensive language (tag `W`), and the answers are long step-by-step guides with placeholders such as `{{Customer Support Phone Number}}`. We fill the placeholders with fixed values for a fictional bank before indexing, so replies never show them.
 
 ### Licenses
 
@@ -48,17 +48,21 @@ About 26,000 entries, searched as one index. Each entry has a stable id, a quest
 - Bitext is under CDLA-Sharing-1.0: we credit it, and any file we publish that contains its rows is shared under the same license.
 - The BANKING77-OOS repo states no license; it is built from BANKING77 (CC-BY-4.0) and CLINC150 (CC-BY-3.0). Cite Zhang et al. (2022) and Larson et al. (2019).
 
-### BANKING77 in the repo
+### Data in the repo
 
-BANKING77 is committed with the repo in [data/banking77/](data/banking77/), so every script and teammate uses the same copy:
+All three public datasets are committed with the repo, so every script and teammate uses the same copy.
 
-| File | Contents |
+| Folder | Files |
 |---|---|
-| `train.parquet`, `test.parquet` | Columns `text` and `label` (an intent id, 0–76) |
-| `labels.csv` | Intent id → name, for example `0,activate_my_card` |
-| `README.md` | The dataset card from Hugging Face |
+| [data/banking77/](data/banking77/) | `train.parquet`, `test.parquet` (columns `text` and `label`, an intent id 0–76); `labels.csv` (intent id → name, for example `0,activate_my_card`); `README.md` (the dataset card) |
+| [data/bitext_banking/](data/bitext_banking/) | `bitext_retail_banking.parquet` (columns `instruction`, `response`, `intent`, `category`, `tags`); `README.md` (the dataset card); `intent_map.csv` (ours: Bitext intent → BANKING77 intent) |
+| [data/banking77_oos/](data/banking77_oos/) | `train.parquet`, `valid.parquet`, `test.parquet` (columns `text`, `label`, `kind`, `intent`); `README.md` (ours: sources, splits, how to use it) |
 
-It is the Hugging Face version at revision `1846984`, and both files match Hugging Face's SHA-256 hashes. Two intent names are spelled as in the original: `Refund_not_showing_up` and `reverted_card_payment?`. Bitext and BANKING77-OOS will be added under `data/` the same way.
+- **BANKING77** is the Hugging Face version at revision `1846984`, and both parquet files match Hugging Face's SHA-256 hashes. Two intent names are spelled as in the original: `Refund_not_showing_up` and `reverted_card_payment?`.
+- **Bitext** is the Hugging Face version at revision `3e36210`, byte for byte (SHA-256 checked).
+- **BANKING77-OOS** is converted to parquet from the source repo's text files at commit `fa95533`. Its queries are BANKING77's, lowercased; `test` is BANKING77's test split. Train the 50-intent classifier on `kind == "in_scope"` only.
+
+`scripts/fetch_data.py` (run by `slurm/fetch_data.slurm`) downloads Bitext and BANKING77-OOS and checks every file against its source's hash. Rerun it only to rebuild these files.
 
 ## NLP tasks
 
@@ -80,6 +84,7 @@ It is the Hugging Face version at revision `1846984`, and both files match Huggi
 - The prompt gives the query and the three entries with their ids. The model answers only from those entries and cites each one it uses, such as [1].
 - If the entries don't answer the question, the model says so and the query goes to a human agent.
 - Evaluation: citation accuracy, faithfulness to the cited entries, and a comparison with the same model answering without retrieval
+- Code: [assistant/generate.py](assistant/generate.py). `generate(query, entries)` takes the retrieved entries (dicts with `id`, `question`, `answer`, best first) and returns a `Reply`: the text, whether to hand off, and the cited entry ids. The server constrains the model's output to a JSON schema, so it can only cite entries it was given. `with_links` turns the citations into Markdown links for the UI. An empty `entries` list gives the no-retrieval baseline.
 
 ## Architecture
 
@@ -135,22 +140,23 @@ TAs can open any citation and check the reply against the entry it came from.
 | Grounded replies | Replies from the top three entries vs. the same model with no retrieval | BANKING77 test queries | Citation accuracy (cited entries are relevant) on all 3,080; faithfulness (every claim is supported by a cited entry) and helpfulness, rated by hand on a sample of 100 |
 | Hand-off to a human | Retrieval-confidence threshold, tuned on the validation split | BANKING77-OOS | Hand-off precision, recall and F1; accuracy on in-scope queries |
 
-For the hand-off test, the classifier is trained on the 50 in-scope intents only, and the FAQ entries for the 27 held-out intents are removed from the index. Queries from the held-out intents (1,080 in the test split) and general out-of-scope queries (1,000) should then go to a human agent, while the 2,000 in-scope test queries should not.
+For the hand-off test, the classifier is trained on the 50 in-scope intents only, and the FAQ entries for the 27 held-out intents are removed from the index, ours and the Bitext entries tagged with them (4 of the 7 mapped intents are held out). Queries from the held-out intents (1,080 in the test split) and general out-of-scope queries (1,000) should then go to a human agent, while the 2,000 in-scope test queries should not.
 
-## Status (11/29)
+## Status (11/30)
 
-Setup on Explorer is done; the project work itself starts next.
+Setup on Explorer is done, and the data and the generation step have started.
 
 - [x] Project proposal
 - [x] Models and BANKING77 downloaded to Explorer
 - [x] Qwen 3.8 27B serving on Explorer: smoke tests pass on H200 and A100 80GB
 - [x] Python environment for retrieval and classification, checked on CPU and on an H200
 - [ ] FAQ knowledge base: our entries for all 77 intents
-- [ ] Add Bitext and BANKING77-OOS to `data/`, and map Bitext intents to BANKING77
+- [x] Add Bitext and BANKING77-OOS to `data/`, and map Bitext intents to BANKING77 (the map is a draft to review)
 - [ ] TF-IDF + Logistic Regression baseline (an untuned sanity fit already reaches 0.857 test accuracy)
 - [ ] DistilBERT fine-tuning
 - [ ] Retrieval pipeline and baselines
-- [ ] Grounded reply generation: prompt, citations, hand-off rule
+- [x] Grounded reply generation, first version: JSON output with checked citations, hand-off, and a smoke test that passes on an H200
+- [ ] Generation prompt: citation markers in the reply text (the model lists the right entries but often leaves the markers out)
 - [ ] Reply and hand-off evaluation
 - [ ] End-to-end demo UI with citation links
 - [ ] Later, optional: faster Qwen replies with its multi-token prediction layer (`MTP=2`)
@@ -165,8 +171,11 @@ Everything runs as SLURM jobs from the repo root on Explorer. Large files live i
 | 2. Python env | `sbatch slurm/build_rag_env.slurm` | CPU (`short`), ~12 min | Builds the env from `requirements.txt`, runs `scripts/check_rag_env.py`, writes `requirements-lock.txt` |
 | 3. Qwen smoke test | `sbatch slurm/serve_qwen.slurm` | H200 (`gpu-short`) | Starts Qwen, runs `scripts/smoke_qwen.py`, stops |
 | 4. Qwen server | `bash slurm/submit_qwen.sh h200 serve` | H200 (`gpu-short`), 2 h | Serves an OpenAI-compatible API; the job log prints the SSH tunnel command |
+| 5. Generation smoke test | `RUN_CMD='python scripts/smoke_generate.py' bash slurm/submit_qwen.sh h200 run` | H200 (`gpu-short`), ~5 min once compiled | Starts Qwen, checks grounded replies (JSON, citations, hand-off) and a burst of 32, stops |
 
-For an A100 80GB instead, use `bash slurm/submit_qwen.sh a100 smoke` or `a100 serve`.
+For an A100 80GB instead, use `a100` in place of `h200`.
+
+**`run` mode works for any batch job that needs Qwen**, such as generating replies for evaluation: it starts the server, runs the shell command in `RUN_CMD` from the repo root, and stops. The command runs with the rag env's `python` and finds the server through `QWEN_ENDPOINT`; results go in `QWEN_RUN_DIR` (`/scratch/$USER/cs6120/run`).
 
 Things to know:
 
@@ -183,6 +192,8 @@ Qwen 3.8 27B measured on 11/23 (BF16, vLLM 0.19.1, thinking off):
 |---|---|---|---|
 | H200 | 0.51 s | 63 tokens/s | 285 tokens/s combined |
 | A100 80GB | 0.56 s | 28 tokens/s | 49 tokens/s combined (likely a busy node) |
+
+Grounded replies with JSON output, on an H200 on 11/30: 1–2.5 s and 60–130 tokens per reply, and 32 requests at once in 6.5 s (422 tokens/s combined). At that rate, replies for all 3,080 BANKING77 test queries take about 10–15 minutes.
 
 ## References
 
