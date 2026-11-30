@@ -3,26 +3,52 @@
 CS6120 Natural Language Processing · Final Project
 Team: Jiarui Zha, Sijing Zhang, Xueyan Zhang, Wenjie Liu
 
-> **Draft · 11/23.** Written from our project proposal. One change from the proposal: the reply generator is **Qwen 3.8 27B**, not 24B.
+> **Draft · updated 11/29.** Written from our project proposal, with these changes:
+>
+> - **Grounded reply generation is now a required part of the pipeline**, not an optional extension (professor's feedback, 11/29). Every reply cites the FAQ entries it used, and the demo links each citation to that entry so readers can check the grounding.
+> - **The FAQ knowledge base is scaled up** with a public banking support dataset, so dense retrieval and reranking have real distractors to filter out. A second public dataset tests the hand-off to a human agent (professor's feedback, 11/29).
+> - The reply generator is **Qwen 3.8 27B**, not 24B (11/23).
 
 ## What it does
 
 A customer support assistant for banking. A customer types a question in plain language, such as why a card payment was declined. The system:
 
 1. identifies what the customer needs (one of 77 banking intents),
-2. finds the closest entries in an FAQ knowledge base, and
-3. drafts a suggested reply grounded in those entries, or passes the query to a human agent when retrieval confidence is low.
+2. finds the closest entries in an FAQ knowledge base of about 26,000 entries,
+3. drafts a reply grounded in the top entries and cites each one, or passes the query to a human agent when retrieval confidence is low, and
+4. shows the reply in a demo UI where every citation links to the FAQ entry it came from.
+
+All four steps run as one end-to-end pipeline. The reply generator is an open-weight LLM that we host ourselves on Northeastern's Explorer HPC cluster; no outside API is used.
 
 Support teams answer the same kinds of questions over and over, so fast, accurate routing saves time for both agents and customers. The task is also hard in an interesting way: many of the 77 intents are very similar, so telling them apart is a real challenge.
 
 ## Data
 
-| Source | Contents | Use |
+| Dataset | Contents | Use |
 |---|---|---|
-| [BANKING77](https://huggingface.co/datasets/PolyAI/banking77) (PolyAI) | 13,083 customer service queries labeled with 77 banking intents: 10,003 train, 3,080 test | Train and evaluate the intent classifiers |
-| FAQ knowledge base (ours) | Common banking questions and their answers, written by hand and organized by intent | Retrieval target, and a test of how well queries are matched to relevant FAQ entries |
+| [BANKING77](https://huggingface.co/datasets/PolyAI/banking77) (PolyAI) | 13,083 customer queries labeled with 77 banking intents: 10,003 train, 3,080 test | Train and test the intent classifiers; test queries for retrieval and replies |
+| FAQ entries (ours) | Banking questions and answers written by hand, several for each of the 77 intents | The core of the FAQ knowledge base |
+| [Bitext Retail Banking](https://huggingface.co/datasets/bitext/Bitext-retail-banking-llm-chatbot-training-dataset) | 25,545 synthetic question–answer pairs over 26 intents in 9 categories (accounts, ATM, cards, loans, transfers and more), English | Scales up the FAQ knowledge base with close distractors; a second query set for the classifiers |
+| [BANKING77-OOS](https://github.com/jianguoz/Few-Shot-Intent-Detection) (Zhang et al., 2022) | BANKING77 split into 50 in-scope intents and 27 held-out intents, plus general out-of-scope queries taken from CLINC150 | Tests the hand-off to a human agent |
 
 The intents cover common banking issues such as declined card payments, cash withdrawals, account transfers and card activation.
+
+### The FAQ knowledge base
+
+About 26,000 entries, searched as one index. Each entry has a stable id, a question, an answer, its source (ours, or a Bitext row) and the BANKING77 intent(s) it answers. The id is what replies cite and what the demo links to.
+
+- **Our entries** cover all 77 intents.
+- **Bitext entries** are tagged with a BANKING77 intent where one clearly matches, for example `activate_card` → `activate_my_card`, `recover_swallowed_card` → `card_swallowed` and `close_account` → `terminate_account`. Bitext intents with no BANKING77 match, such as loans, mortgages and the branch finder, stay untagged and serve only as distractors.
+- **Relevance, for evaluation:** an entry is relevant to a query when it is tagged with the query's BANKING77 intent.
+- Bitext has about 1,000 pairs per intent, and its answers contain placeholders such as `{{Customer Support Phone Number}}`. We fill the placeholders with fixed values for a fictional bank before indexing, so replies never show them.
+
+### Licenses
+
+- BANKING77 is © PolyAI under CC-BY-4.0; cite Casanueva et al. (2020).
+- Bitext is under CDLA-Sharing-1.0: we credit it, and any file we publish that contains its rows is shared under the same license.
+- The BANKING77-OOS repo states no license; it is built from BANKING77 (CC-BY-4.0) and CLINC150 (CC-BY-3.0). Cite Zhang et al. (2022) and Larson et al. (2019).
+
+### BANKING77 in the repo
 
 BANKING77 is committed with the repo in [data/banking77/](data/banking77/), so every script and teammate uses the same copy:
 
@@ -32,7 +58,7 @@ BANKING77 is committed with the repo in [data/banking77/](data/banking77/), so e
 | `labels.csv` | Intent id → name, for example `0,activate_my_card` |
 | `README.md` | The dataset card from Hugging Face |
 
-It is the Hugging Face version at revision `1846984`, and both files match Hugging Face's SHA-256 hashes. The data is © PolyAI under CC-BY-4.0; cite Casanueva et al. (2020) when you use it. Two intent names are spelled as in the original: `Refund_not_showing_up` and `reverted_card_payment?`.
+It is the Hugging Face version at revision `1846984`, and both files match Hugging Face's SHA-256 hashes. Two intent names are spelled as in the original: `Refund_not_showing_up` and `reverted_card_payment?`. Bitext and BANKING77-OOS will be added under `data/` the same way.
 
 ## NLP tasks
 
@@ -41,14 +67,19 @@ It is the Hugging Face version at revision `1846984`, and both files match Huggi
 - Baseline: TF-IDF + Logistic Regression
 - Main model: fine-tuned DistilBERT
 - Evaluation: accuracy, macro-F1, and a confusion matrix to analyze errors between similar intents
+- Cross-dataset check: Bitext questions whose intent maps to a BANKING77 intent, to see whether the models handle phrasing they were not trained on
 
-**2. Semantic FAQ retrieval.** Match each query to semantically similar entries in the FAQ knowledge base.
+**2. Semantic FAQ retrieval.** Match each query to the most relevant entries in the FAQ knowledge base, out of about 26,000.
 
 - Main retriever: Qwen3-Embedding-0.6B with a FAISS index, followed by the bge-reranker-v2-m3 cross-encoder
 - Baselines: BM25 and MiniLM
-- Evaluation: Recall@k and MRR
+- Evaluation: Recall@k and MRR, with and without the classifier's intent filter
 
-**3. Grounded reply generation (extension).** An LLM drafts a suggested reply grounded in the retrieved FAQ content.
+**3. Grounded reply generation (required).** Qwen 3.8 27B, self-hosted on Explorer, drafts a reply from the top three FAQ entries.
+
+- The prompt gives the query and the three entries with their ids. The model answers only from those entries and cites each one it uses, such as [1].
+- If the entries don't answer the question, the model says so and the query goes to a human agent.
+- Evaluation: citation accuracy, faithfulness to the cited entries, and a comparison with the same model answering without retrieval
 
 ## Architecture
 
@@ -58,18 +89,30 @@ A retrieval-augmented generation (RAG) pipeline:
 flowchart LR
     Q["Customer query"] --> C["DistilBERT classifier<br/>most likely intents"]
     Q --> E["Qwen3-Embedding-0.6B<br/>query embedding"]
-    C --> F["FAISS search of the FAQ index<br/>entries from those intents only"]
+    C --> F["FAISS search of the FAQ index<br/>~26,000 entries"]
     E --> F
     F --> R["bge-reranker-v2-m3<br/>top 3 entries"]
     R --> D{"Retrieval confidence"}
     D -- low --> H["Human agent"]
-    D -- high --> G["Qwen 3.8 27B on the university HPC<br/>drafts a grounded reply"]
+    D -- high --> G["Qwen 3.8 27B, self-hosted on Explorer<br/>grounded reply with citations"]
+    G --> U["Demo UI<br/>each citation links to its FAQ entry"]
 ```
 
 1. The fine-tuned DistilBERT classifier predicts the most likely intents for the query.
 2. The query is embedded with Qwen3-Embedding-0.6B and searched against a FAISS index of the FAQ knowledge base, keeping only entries from those intents.
 3. The bge-reranker-v2-m3 cross-encoder selects the top three entries.
-4. If retrieval confidence is low, the query is passed to a human agent. Otherwise, Qwen 3.8 27B, deployed on the university HPC, drafts a reply grounded in the retrieved FAQs.
+4. If retrieval confidence is low, the query is passed to a human agent. Otherwise, Qwen 3.8 27B drafts a reply grounded in the three entries and cites the ones it used.
+5. The demo UI shows the reply with its citations as links.
+
+## Demo UI
+
+For each query, the demo shows:
+
+- the drafted reply, with numbered citations such as [1];
+- each citation as a link to that FAQ entry's page: its id, question, full answer, source (ours, or the Bitext row), intent tag, and retrieval and reranker scores;
+- the classifier's top intents, and whether the query was handed off and why.
+
+TAs can open any citation and check the reply against the entry it came from.
 
 ## Models
 
@@ -81,16 +124,20 @@ flowchart LR
 | Vector index | FAISS |
 | Reranker | [bge-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3) (cross-encoder) |
 | Retrieval baselines | BM25, MiniLM |
-| Reply generator | [Qwen 3.8 27B](https://huggingface.co/Qwen/Qwen3.8-27B) (`Qwen/Qwen3.8-27B`), served on Northeastern's Explorer HPC cluster. *Updated 11/23: the proposal said 24B.* |
+| Reply generator | [Qwen 3.8 27B](https://huggingface.co/Qwen/Qwen3.8-27B) (`Qwen/Qwen3.8-27B`), open weights, served with vLLM on Northeastern's Explorer HPC cluster. *Updated 11/23: the proposal said 24B.* |
 
 ## Evaluation plan
 
-| Component | Comparison | Metrics |
-|---|---|---|
-| Intent classification | TF-IDF + Logistic Regression vs. fine-tuned DistilBERT | Accuracy, macro-F1, confusion matrix |
-| FAQ retrieval | Qwen3-Embedding-0.6B + FAISS + reranker vs. BM25 and MiniLM baselines | Recall@k, MRR |
+| Component | Comparison | Data | Metrics |
+|---|---|---|---|
+| Intent classification | TF-IDF + Logistic Regression vs. fine-tuned DistilBERT | BANKING77 test; Bitext questions with a mapped intent | Accuracy, macro-F1, confusion matrix |
+| FAQ retrieval | Qwen3-Embedding-0.6B + FAISS + reranker vs. BM25 and MiniLM, each with and without the intent filter | BANKING77 test queries against the full FAQ index | Recall@k, MRR |
+| Grounded replies | Replies from the top three entries vs. the same model with no retrieval | BANKING77 test queries | Citation accuracy (cited entries are relevant) on all 3,080; faithfulness (every claim is supported by a cited entry) and helpfulness, rated by hand on a sample of 100 |
+| Hand-off to a human | Retrieval-confidence threshold, tuned on the validation split | BANKING77-OOS | Hand-off precision, recall and F1; accuracy on in-scope queries |
 
-## Status (11/23)
+For the hand-off test, the classifier is trained on the 50 in-scope intents only, and the FAQ entries for the 27 held-out intents are removed from the index. Queries from the held-out intents (1,080 in the test split) and general out-of-scope queries (1,000) should then go to a human agent, while the 2,000 in-scope test queries should not.
+
+## Status (11/29)
 
 Setup on Explorer is done; the project work itself starts next.
 
@@ -98,11 +145,14 @@ Setup on Explorer is done; the project work itself starts next.
 - [x] Models and BANKING77 downloaded to Explorer
 - [x] Qwen 3.8 27B serving on Explorer: smoke tests pass on H200 and A100 80GB
 - [x] Python environment for retrieval and classification, checked on CPU and on an H200
-- [ ] FAQ knowledge base
+- [ ] FAQ knowledge base: our entries for all 77 intents
+- [ ] Add Bitext and BANKING77-OOS to `data/`, and map Bitext intents to BANKING77
 - [ ] TF-IDF + Logistic Regression baseline (an untuned sanity fit already reaches 0.857 test accuracy)
 - [ ] DistilBERT fine-tuning
 - [ ] Retrieval pipeline and baselines
-- [ ] End-to-end demo
+- [ ] Grounded reply generation: prompt, citations, hand-off rule
+- [ ] Reply and hand-off evaluation
+- [ ] End-to-end demo UI with citation links
 - [ ] Later, optional: faster Qwen replies with its multi-token prediction layer (`MTP=2`)
 
 ## Running on Explorer
@@ -137,3 +187,6 @@ Qwen 3.8 27B measured on 11/23 (BF16, vLLM 0.19.1, thinking off):
 ## References
 
 - Casanueva et al., 2020. [Efficient Intent Detection with Dual Sentence Encoders](https://arxiv.org/abs/2003.04807). Introduces the BANKING77 dataset.
+- Larson et al., 2019. [An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction](https://arxiv.org/abs/1909.02027). Introduces CLINC150, the source of BANKING77-OOS's general out-of-scope queries.
+- Zhang et al., 2022. [Are Pretrained Transformers Robust in Intent Classification? A Missing Ingredient in Evaluation of Out-of-Scope Intent Detection](https://aclanthology.org/2022.nlp4convai-1.2). Introduces BANKING77-OOS.
+- Bitext. [Retail Banking LLM Chatbot Training Dataset](https://huggingface.co/datasets/bitext/Bitext-retail-banking-llm-chatbot-training-dataset). CDLA-Sharing-1.0.
