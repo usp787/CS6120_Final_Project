@@ -213,6 +213,17 @@ def generate_many(items: Iterable[tuple[str, list[dict]]], client: QwenClient | 
         return out
 
 
+COURTESY = ("sorry", "apologi", "thank", "hello", "glad", "happy to", "agent", "understand", "i can help",
+            "let me know", "here to help")                       # sentences that may go uncited
+
+
+def uncited_sentences(reply: Reply, min_words: int = 8) -> list[str]:
+    """Sentences that look factual but cite nothing: at least `min_words` words, and not a courtesy (an apology,
+    thanks) or a hand-off to an agent. A cheap signal for evaluation; only meaningful for grounded replies."""
+    return [s["text"] for s in reply.sentences if not s["cited"] and len(s["text"].split()) >= min_words
+            and not any(w in s["text"].lower() for w in COURTESY)]
+
+
 def with_links(reply: Reply, entries: list[dict], url_for: Callable[[dict], str]) -> str:
     """The reply as Markdown, with each citation marker linked to its FAQ entry: [2] -> [[2]](url)."""
     def link(m: re.Match) -> str:

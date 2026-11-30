@@ -26,7 +26,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from assistant.generate import QwenClient, build_messages, generate, with_links  # noqa: E402
+from assistant.generate import QwenClient, build_messages, generate, uncited_sentences, with_links  # noqa: E402
 
 E = {  # mock FAQ entries: id -> (question, answer)
     "mock:declined_card_payment": (
@@ -95,9 +95,6 @@ CASES = [  # name, query, entries, what to expect, hard check?
 ]
 
 
-COURTESY = ("sorry", "thank", "hello", "glad", "happy to", "agent")  # sentences that may go uncited
-
-
 def check(reply, ents: list[dict], expect: dict) -> list[str]:
     """What's wrong with a reply: mechanics first, then the expected behavior."""
     bad = [p for p in reply.problems
@@ -134,8 +131,7 @@ def main() -> int:
         # reported without failing: entry numbers written in the text, and factual-looking sentences with no citation
         notes = [p for p in r.problems if p.startswith(("marker_out_of_range", "uncited"))]
         if ents and r.answerable:
-            bare = [x for x in r.sentences if not x["cited"] and len(x["text"].split()) >= 8
-                    and not any(w in x["text"].lower() for w in COURTESY)]
+            bare = uncited_sentences(r)
             notes += [f"uncited_sentences:{len(bare)}/{len(r.sentences)}"] if bare else []
         status = "FAIL" if bad and hard else "WARN" if bad or notes else "PASS"
         hard_fail += status == "FAIL"

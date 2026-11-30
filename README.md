@@ -14,7 +14,7 @@ Team: Jiarui Zha, Sijing Zhang, Xueyan Zhang, Wenjie Liu
 A customer support assistant for banking. A customer types a question in plain language, such as why a card payment was declined. The system:
 
 1. identifies what the customer needs (one of 77 banking intents),
-2. finds the closest entries in an FAQ knowledge base of about 26,000 entries,
+2. finds the closest entries in an FAQ knowledge base of about 22,000 entries,
 3. drafts a reply grounded in the top entries and cites each one, or passes the query to a human agent when retrieval confidence is low, and
 4. shows the reply in a demo UI where every citation links to the FAQ entry it came from.
 
@@ -35,12 +35,13 @@ The intents cover common banking issues such as declined card payments, cash wit
 
 ### The FAQ knowledge base
 
-About 26,000 entries, searched as one index. Each entry has a stable id, a question, an answer, its source (ours, or a Bitext row) and the BANKING77 intent(s) it answers. The id is what replies cite and what the demo links to.
+About 22,000 entries, searched as one index. Each entry has a stable id, a question, an answer, its source (ours, or a Bitext row) and the BANKING77 intent(s) it answers. The id is what replies cite and what the demo links to.
 
 - **Our entries** cover all 77 intents.
 - **Bitext entries** are tagged with a BANKING77 intent where one clearly matches. 7 of Bitext's 26 intents do, for example `activate_card` → `activate_my_card`, `recover_swallowed_card` → `card_swallowed` and `close_account` → `terminate_account`; [intent_map.csv](data/bitext_banking/intent_map.csv) gives every decision with its reason (a draft for the team to review). The other 19, such as loans, mortgages and the branch finder, stay untagged and serve only as distractors.
 - **Relevance, for evaluation:** an entry is relevant to a query when it is tagged with the query's BANKING77 intent.
-- **Bitext is generated text.** Each intent has about 1,000 rephrasings of one request, including versions with typos (tag `Z`) and offensive language (tag `W`), and the answers are long step-by-step guides with placeholders such as `{{Customer Support Phone Number}}`. We fill the placeholders with fixed values for a fictional bank before indexing, so replies never show them.
+- **Bitext is generated text.** Each intent has about 1,000 rephrasings of one request, including versions with typos (tag `Z`) and offensive language (tag `W`), and the answers are long step-by-step guides with placeholders such as `{{Customer Support Phone Number}}`. We fill the placeholders with fixed values for a fictional bank (Example Bank, 1-800-555-0100, bank.example.com), so replies never show them, and leave out the 3,729 rows written with offensive language, which keeps 21,816.
+- **Code:** [assistant/faq.py](assistant/faq.py) loads the entries in the shape the generator and the demo use (`id`, `question`, `answer`, `source`, `intents`). Bitext ids are `bitext-<row>`, the row in the pinned parquet file.
 
 ### Licenses
 
@@ -57,6 +58,7 @@ All three public datasets are committed with the repo, so every script and teamm
 | [data/banking77/](data/banking77/) | `train.parquet`, `test.parquet` (columns `text` and `label`, an intent id 0–76); `labels.csv` (intent id → name, for example `0,activate_my_card`); `README.md` (the dataset card) |
 | [data/bitext_banking/](data/bitext_banking/) | `bitext_retail_banking.parquet` (columns `instruction`, `response`, `intent`, `category`, `tags`); `README.md` (the dataset card); `intent_map.csv` (ours: Bitext intent → BANKING77 intent) |
 | [data/banking77_oos/](data/banking77_oos/) | `train.parquet`, `valid.parquet`, `test.parquet` (columns `text`, `label`, `kind`, `intent`); `README.md` (ours: sources, splits, how to use it) |
+| [data/gen_eval/](data/gen_eval/) | `items.jsonl` (ours): the generation test set, built by `scripts/build_gen_testset.py` (see Evaluation plan) |
 
 - **BANKING77** is the Hugging Face version at revision `1846984`, and both parquet files match Hugging Face's SHA-256 hashes. Two intent names are spelled as in the original: `Refund_not_showing_up` and `reverted_card_payment?`.
 - **Bitext** is the Hugging Face version at revision `3e36210`, byte for byte (SHA-256 checked).
@@ -73,7 +75,7 @@ All three public datasets are committed with the repo, so every script and teamm
 - Evaluation: accuracy, macro-F1, and a confusion matrix to analyze errors between similar intents
 - Cross-dataset check: Bitext questions whose intent maps to a BANKING77 intent, to see whether the models handle phrasing they were not trained on
 
-**2. Semantic FAQ retrieval.** Match each query to the most relevant entries in the FAQ knowledge base, out of about 26,000.
+**2. Semantic FAQ retrieval.** Match each query to the most relevant entries in the FAQ knowledge base, out of about 22,000.
 
 - Main retriever: Qwen3-Embedding-0.6B with a FAISS index, followed by the bge-reranker-v2-m3 cross-encoder
 - Baselines: BM25 and MiniLM
@@ -94,7 +96,7 @@ A retrieval-augmented generation (RAG) pipeline:
 flowchart LR
     Q["Customer query"] --> C["DistilBERT classifier<br/>most likely intents"]
     Q --> E["Qwen3-Embedding-0.6B<br/>query embedding"]
-    C --> F["FAISS search of the FAQ index<br/>~26,000 entries"]
+    C --> F["FAISS search of the FAQ index<br/>~22,000 entries"]
     E --> F
     F --> R["bge-reranker-v2-m3<br/>top 3 entries"]
     R --> D{"Retrieval confidence"}
@@ -142,6 +144,31 @@ TAs can open any citation and check the reply against the entry it came from.
 
 For the hand-off test, the classifier is trained on the 50 in-scope intents only, and the FAQ entries for the 27 held-out intents are removed from the index, ours and the Bitext entries tagged with them (4 of the 7 mapped intents are held out). Queries from the held-out intents (1,080 in the test split) and general out-of-scope queries (1,000) should then go to a human agent, while the 2,000 in-scope test queries should not.
 
+### Generation test set (before retrieval exists)
+
+To test generation on its own, [data/gen_eval/items.jsonl](data/gen_eval/items.jsonl) pairs the 280 BANKING77 test queries from the 7 intents Bitext covers with Bitext entries, in three conditions (840 items):
+
+- **gold:** three entries, one from the query's intent (at a random position) and two from other intents. The reply should answer from that entry and cite it.
+- **no_gold:** three entries from other intents only. The reply should hand off.
+- **closed_book:** no entries: the no-retrieval baseline.
+
+Entries are chosen the way a simple retriever would choose them, by TF-IDF similarity between the query and the entries' questions, so the distractors are the most similar other intents. In 119 of the 280 gold items, a distractor is more similar to the query than the gold entry is.
+
+**First results (11/30, Qwen 3.8 27B on one H200; [results/gen_eval/2026-11-30_job12254638/](results/gen_eval/2026-11-30_job12254638/)):**
+
+| Condition | Result |
+|---|---|
+| gold (280) | Answers 94.6% and cites the gold entry in 92.9% (98.1% of its answers). 83.4% of answers cite only the gold entry. No position bias: 92–94% whether the gold entry is first, second or third |
+| no_gold (280) | Hands off 73.6%. The other 26% answer from a near-miss entry, most often international card activation for "how do I activate my card" |
+| closed_book (280) | Answers 95.4%, with no source anyone can check |
+| All 840 | 138 s in total, 48 requests at a time; no failed requests or unusable outputs |
+
+What to work on next:
+
+- **Stretching near-miss entries.** In no_gold items, the model often adapts an entry about a neighbouring request, so the reply cites an entry that doesn't quite say what the sentence says (for example, an entry on blocking a card cited for "freeze my old card and ship a new one"). The 100 replies in `handrate.csv` will measure how often this happens with the gold entry present; the prompt and the retrieval-confidence threshold both need to target it.
+- **Gold misses are mostly reasonable.** 15 of the 20 are hand-offs on vague queries such as "I want to go back on what I did this morning".
+- **Minor:** 40 of 265 answers also cite an entry on a courtesy sentence ("I can help you with that [1]!"), and a few replies mention "the provided information" despite the prompt.
+
 ## Status (11/30)
 
 Setup on Explorer is done, and the data and the generation step have started.
@@ -157,6 +184,8 @@ Setup on Explorer is done, and the data and the generation step have started.
 - [ ] Retrieval pipeline and baselines
 - [x] Grounded reply generation, first version: JSON output with checked citations, hand-off, and a smoke test that passes on an H200
 - [x] Sentence-by-sentence citations: in the smoke test, every sentence that states a fact cites its entry
+- [x] Generation test set (840 items) and first batch evaluation (11/30)
+- [ ] Rate the 100 replies in `handrate.csv` by hand; tighten the prompt against answering from near-miss entries
 - [ ] Reply and hand-off evaluation
 - [ ] End-to-end demo UI with citation links
 - [ ] Later, optional: faster Qwen replies with its multi-token prediction layer (`MTP=2`)
@@ -172,6 +201,7 @@ Everything runs as SLURM jobs from the repo root on Explorer. Large files live i
 | 3. Qwen smoke test | `sbatch slurm/serve_qwen.slurm` | H200 (`gpu-short`) | Starts Qwen, runs `scripts/smoke_qwen.py`, stops |
 | 4. Qwen server | `bash slurm/submit_qwen.sh h200 serve` | H200 (`gpu-short`), 2 h | Serves an OpenAI-compatible API; the job log prints the SSH tunnel command |
 | 5. Generation smoke test | `RUN_CMD='python scripts/smoke_generate.py' bash slurm/submit_qwen.sh h200 run` | H200 (`gpu-short`), ~5 min once compiled | Starts Qwen, checks grounded replies (JSON, citations, hand-off) and a burst of 32, stops |
+| 6. Generation evaluation | `RUN_CMD='python scripts/eval_generation.py' bash slurm/submit_qwen.sh h200 run` | H200 (`gpu-short`) | Starts Qwen, generates replies for the 840 test items, writes `replies.jsonl`, `summary.json` and `handrate.csv` to `/scratch/$USER/cs6120/run/gen_eval_<job>/`, stops |
 
 For an A100 80GB instead, use `a100` in place of `h200`.
 
