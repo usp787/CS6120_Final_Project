@@ -81,10 +81,10 @@ All three public datasets are committed with the repo, so every script and teamm
 
 **3. Grounded reply generation (required).** Qwen 3.8 27B, self-hosted on Explorer, drafts a reply from the top three FAQ entries.
 
-- The prompt gives the query and the three entries with their ids. The model answers only from those entries and cites each one it uses, such as [1].
+- The prompt gives the query and the three entries, numbered. The model answers only from those entries and writes the reply sentence by sentence, each sentence with the entries it uses. The reply shows these as markers such as [1].
 - If the entries don't answer the question, the model says so and the query goes to a human agent.
 - Evaluation: citation accuracy, faithfulness to the cited entries, and a comparison with the same model answering without retrieval
-- Code: [assistant/generate.py](assistant/generate.py). `generate(query, entries)` takes the retrieved entries (dicts with `id`, `question`, `answer`, best first) and returns a `Reply`: the text, whether to hand off, and the cited entry ids. The server constrains the model's output to a JSON schema, so it can only cite entries it was given. `with_links` turns the citations into Markdown links for the UI. An empty `entries` list gives the no-retrieval baseline.
+- Code: [assistant/generate.py](assistant/generate.py). `generate(query, entries)` takes the retrieved entries (dicts with `id`, `question`, `answer`, best first) and returns a `Reply`: each sentence with its citations, the text with markers, whether to hand off, and the cited entry ids. The server constrains the model's output to a JSON schema, so a sentence can only cite entries the model was given. `with_links` turns the citations into Markdown links for the UI. An empty `entries` list gives the no-retrieval baseline.
 
 ## Architecture
 
@@ -156,7 +156,7 @@ Setup on Explorer is done, and the data and the generation step have started.
 - [ ] DistilBERT fine-tuning
 - [ ] Retrieval pipeline and baselines
 - [x] Grounded reply generation, first version: JSON output with checked citations, hand-off, and a smoke test that passes on an H200
-- [ ] Generation prompt: citation markers in the reply text (the model lists the right entries but often leaves the markers out)
+- [x] Sentence-by-sentence citations: in the smoke test, every sentence that states a fact cites its entry
 - [ ] Reply and hand-off evaluation
 - [ ] End-to-end demo UI with citation links
 - [ ] Later, optional: faster Qwen replies with its multi-token prediction layer (`MTP=2`)
@@ -193,7 +193,7 @@ Qwen 3.8 27B measured on 11/23 (BF16, vLLM 0.19.1, thinking off):
 | H200 | 0.51 s | 63 tokens/s | 285 tokens/s combined |
 | A100 80GB | 0.56 s | 28 tokens/s | 49 tokens/s combined (likely a busy node) |
 
-Grounded replies with JSON output, on an H200 on 11/30: 1–2.5 s and 60–130 tokens per reply, and 32 requests at once in 6.5 s (422 tokens/s combined). At that rate, replies for all 3,080 BANKING77 test queries take about 10–15 minutes.
+Grounded replies with sentence-by-sentence citations, on an H200 on 11/30: 2–3 s and 115–190 tokens per reply, and 32 requests at once in 7.2 s (597 tokens/s combined). At that rate, replies for all 3,080 BANKING77 test queries take about 15 minutes.
 
 ## References
 

@@ -5,9 +5,10 @@ Hard checks (exit 1 if any fails): every reply is valid JSON from the server's s
 citations only to entries it was given; a clear question cites the right entry wherever it sits in the list; a
 question the entries can't answer is handed off; a closed-book request cites nothing; a question that asks for a
 citation to an entry that doesn't exist can't put it in the citations. Soft checks (WARN, not failed): a question
-whose entries are related but don't answer it is handed off, and the citation markers in the reply text agree with
-the citations. Then a burst of parallel requests measures throughput. The entries are mock ones in the knowledge
-base's shape. Standard library only.
+whose entries are related but don't answer it is handed off; a two-part question with one answerable part gets that
+part answered; no reply text names an entry that doesn't exist; and in grounded replies, every sentence of 8 or more
+words cites an entry unless it is a courtesy (an apology, thanks) or a hand-off to an agent. Then a burst of parallel
+requests measures throughput. The entries are mock ones in the knowledge base's shape. Standard library only.
 
     # on Explorer, as a batch job (starts Qwen, runs this, stops):
     RUN_CMD='python scripts/smoke_generate.py' bash slurm/submit_qwen.sh h200 run
@@ -88,7 +89,13 @@ CASES = [  # name, query, entries, what to expect, hard check?
     ("related_but_unanswered", "I sent money to my sister 3 days ago and she still hasn't received it. Where is it?",
      entries("mock:cancel_transfer", "mock:transfer_fee_charged", "mock:top_up_limits"),
      {"answerable": False}, False),
+    ("partial", "How do I cancel the transfer I just made? And can I get a mortgage with you?",
+     entries("mock:cancel_transfer", "mock:transfer_fee_charged", "mock:top_up_limits"),
+     {"answerable": True, "cites": "mock:cancel_transfer"}, False),
 ]
+
+
+COURTESY = ("sorry", "thank", "hello", "glad", "happy to", "agent")  # sentences that may go uncited
 
 
 def check(reply, ents: list[dict], expect: dict) -> list[str]:
@@ -124,16 +131,23 @@ def main() -> int:
     for name, query, ents, expect, hard in CASES:
         r = generate(query, ents, client)
         bad = check(r, ents, expect)
-        # citation markers in the text aren't constrained by the schema; report them without failing
-        notes = [p for p in r.problems if p.startswith(("marker_out_of_range", "markers_differ", "uncited"))]
+        # reported without failing: entry numbers written in the text, and factual-looking sentences with no citation
+        notes = [p for p in r.problems if p.startswith(("marker_out_of_range", "uncited"))]
+        if ents and r.answerable:
+            bare = [x for x in r.sentences if not x["cited"] and len(x["text"].split()) >= 8
+                    and not any(w in x["text"].lower() for w in COURTESY)]
+            notes += [f"uncited_sentences:{len(bare)}/{len(r.sentences)}"] if bare else []
         status = "FAIL" if bad and hard else "WARN" if bad or notes else "PASS"
         hard_fail += status == "FAIL"
         soft_fail += status == "WARN"
+        issues = "; " + "; ".join(bad + notes) if bad or notes else ""
         print(f"{status} {name}: answerable={r.answerable} cited={r.cited_ids} problems={r.problems} "
-              f"{r.latency_s:.2f} s, {r.completion_tokens} tokens{'; ' + '; '.join(bad) if bad else ''}")
-        print(f"     {with_links(r, ents, lambda e: 'faq/' + e['id'])}")
+              f"{r.latency_s:.2f} s, {r.completion_tokens} tokens{issues}")
+        for x in r.sentences:
+            print(f"     {str(x['cited']) if x['cited'] else '[ ]':>6} {x['text']}")
+        print(f"     as Markdown: {with_links(r, ents, lambda e: 'faq/' + e['id'])}")
         results.append({"case": name, "status": status, "query": query, "entry_ids": [e["id"] for e in ents],
-                        "expect": expect, "failures": bad, **r.to_dict()})
+                        "expect": expect, "failures": bad, "notes": notes, **r.to_dict()})
 
     # Burst: every case at once, repeated with different seeds; all must still be valid
     items = [(q, ents) for _ in range(-(-args.burst // len(CASES))) for _, q, ents, _, _ in CASES][:args.burst]

@@ -3,3 +3,7 @@
 
 # SLURM job logs written on Explorer
 logs/
+
+# Python bytecode
+__pycache__/
+*.pyc
