@@ -1,0 +1,19 @@
+{
+  "model": "TF-IDF + Logistic Regression",
+  "tfidf": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "sublinear_tf": true
+  },
+  "logistic_regression": {
+    "C": 4.0,
+    "max_iter": 1000
+  },
+  "scikit_learn_version": "1.9.1",
+  "train_examples": 10003,
+  "test_examples": 3080,
+  "accuracy": 0.8899350649350649,
+  "macro_f1": 0.8902836119823165
+}

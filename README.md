@@ -71,6 +71,7 @@ All three public datasets are committed with the repo, so every script and teamm
 **1. Intent classification.** Classify each query into one of the 77 BANKING77 intents.
 
 - Baseline: TF-IDF + Logistic Regression
+- Run the CPU baseline from the repo root with `python scripts/train_intent_baseline.py`. It trains on the official BANKING77 training split and writes accuracy, macro-F1 and a labeled confusion matrix to `results/intent_baseline/`. The baseline only needs pandas, pyarrow and scikit-learn.
 - Main model: fine-tuned DistilBERT
 - Evaluation: accuracy, macro-F1, and a confusion matrix to analyze errors between similar intents
 - Cross-dataset check: Bitext questions whose intent maps to a BANKING77 intent, to see whether the models handle phrasing they were not trained on
@@ -201,7 +202,7 @@ Setup on Explorer is done, and the data and the generation step have started.
 - [x] Python environment for retrieval and classification, checked on CPU and on an H200
 - [ ] FAQ knowledge base: our entries for all 77 intents
 - [x] Add Bitext and BANKING77-OOS to `data/`, and map Bitext intents to BANKING77 (the map is a draft to review)
-- [ ] TF-IDF + Logistic Regression baseline (an untuned sanity fit already reaches 0.857 test accuracy)
+- [x] TF-IDF + Logistic Regression on BANKING77 (test accuracy 0.8899, macro-F1 0.8903; [metrics](results/intent_baseline/metrics.json) and [confusion matrix](results/intent_baseline/confusion_matrix.csv))
 - [ ] DistilBERT fine-tuning
 - [ ] Retrieval pipeline and baselines
 - [x] Grounded reply generation, first version: JSON output with checked citations, hand-off, and a smoke test that passes on an H200
