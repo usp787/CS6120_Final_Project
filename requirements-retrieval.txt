@@ -1,0 +1,11 @@
+# Minimal environment for data preparation and unfiltered retrieval (Python 3.13).
+# Explorer's existing rag environment already includes these dependencies.
+torch==2.10.0
+transformers>=5.0
+sentence-transformers>=5.0
+scikit-learn>=1.5
+faiss-cpu>=1.9
+rank-bm25>=0.2.2
+pandas>=2.2
+pyarrow>=17
+numpy>=2.0

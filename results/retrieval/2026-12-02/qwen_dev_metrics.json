@@ -1,0 +1,119 @@
+{
+  "backend": "qwen",
+  "split": "dev",
+  "limit": null,
+  "filter_mode": "none",
+  "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+  "corpus_entries": 21816,
+  "candidate_k": 50,
+  "metrics": {
+    "queries": 1997,
+    "queries_with_relevant_faq": 166,
+    "queries_without_relevant_faq": 1831,
+    "coverage": 0.08312468703054582,
+    "all_queries": {
+      "hit@1": 0.07260891337005508,
+      "hit@3": 0.07661492238357537,
+      "hit@10": 0.07811717576364546,
+      "hit@50": 0.07961942914371557,
+      "mrr@10": 0.07472875980637622
+    },
+    "covered_queries": {
+      "hit@1": 0.8734939759036144,
+      "recall@1": 0.0010523126938665882,
+      "hit@3": 0.9216867469879518,
+      "recall@3": 0.0032331717596301894,
+      "hit@10": 0.9397590361445783,
+      "recall@10": 0.010605995691226645,
+      "hit@50": 0.9578313253012049,
+      "recall@50": 0.05199996098705811,
+      "mrr@10": 0.8989959839357429
+    }
+  },
+  "relevance_rule": "query.intent in entry.intents; no classifier predictions are used",
+  "timing": {
+    "device": "mps:0",
+    "batch_size": 32,
+    "search_seconds": 38.478,
+    "queries_per_second": 51.899984785280694,
+    "note": "Warm batched throughput; excludes load/warm-up/output I/O. Not interactive p95 latency."
+  },
+  "index_manifest_sha256": "59f5db57426f075ed4d87c39a5dd06864c9f5ef3e3e244e09b91152949d4eb2a",
+  "data_manifest_sha256": "0f5d29a6707121db82d46b7e71ba5aa3d74b9b12cb03e3eac616f54f4ad108ca",
+  "query_file_sha256": "1ec6a7b899beb674eadc410cc6643e0baa325ddd111d9c1b2b999af5b92f55e2",
+  "runtime_packages": {
+    "numpy": "2.5.5",
+    "faiss-cpu": "1.16.0",
+    "torch": "2.10.0",
+    "transformers": "5.25.0",
+    "sentence-transformers": "6.3.0",
+    "huggingface-hub": "2.5.0"
+  },
+  "faiss_isolated_process": true,
+  "index_configuration": {
+    "schema_version": 1,
+    "kind": "retrieval_index",
+    "backend": "qwen",
+    "filter_mode": "none",
+    "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+    "n_entries": 21816,
+    "document_text": "question",
+    "config": {
+      "schema_version": 1,
+      "document_text": "question",
+      "candidate_k": 50,
+      "top_k": 3,
+      "batch_size": 32,
+      "max_seq_length": 256,
+      "bm25": {
+        "k1": 1.5,
+        "b": 0.75
+      },
+      "models": {
+        "minilm": {
+          "repo_id": "sentence-transformers/all-MiniLM-L6-v2",
+          "dimension": 384,
+          "query_prompt_name": null
+        },
+        "qwen": {
+          "repo_id": "Qwen/Qwen3-Embedding-0.6B",
+          "dimension": 1024,
+          "query_prompt_name": "query"
+        }
+      }
+    },
+    "source_data_manifest_sha256": "0f5d29a6707121db82d46b7e71ba5aa3d74b9b12cb03e3eac616f54f4ad108ca",
+    "score_type": "cosine",
+    "model": {
+      "kind": "hub",
+      "repo_id": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+      "fingerprint": "29782e38da8f50d372c32628b12673258009e2480304fda9fbc551ca1ef77ee8"
+    },
+    "dimension": 1024,
+    "query_prompt": "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:",
+    "normalized": true,
+    "dtype": "float32",
+    "device": "mps:0",
+    "packages": {
+      "numpy": "2.5.5",
+      "faiss-cpu": "1.16.0",
+      "torch": "2.10.0",
+      "transformers": "5.25.0",
+      "sentence-transformers": "6.3.0",
+      "huggingface-hub": "2.5.0"
+    },
+    "build_seconds": 120.928,
+    "implementation_sha256": {
+      "assistant/retrieval_backends.py": "cb59b54a1be10b81b5b2cd48b119ea5cd3f5f62a2bd05db8d654e38932aef0c9",
+      "assistant/retrieval_data.py": "365a52cd788b91076f8a300949878209fb71cf0dd0ee3996dee906f32f9d6141",
+      "assistant/faiss_worker.py": "3d592a3125abd57d79e6066a29de74a9eee4bc8f662d8486bb577512f67ee20a"
+    },
+    "files": {
+      "faq.jsonl": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+      "row_ids.json": "0dc31862f6a3a0485ae02c96768cee245cad4fcdcc5b1377eb8dca337c12e5db",
+      "index.faiss": "68dd4186492ddefc4b4280d8f294b7b98ffcc9c453ca2cda1a3f31edc3bcc188",
+      "embeddings.npy": "b7ae210fd77678d925a9fa895d185cdafc37937aeece4bf7f8badb232f2b80bf"
+    }
+  }
+}

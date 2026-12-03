@@ -1,0 +1,151 @@
+{
+  "completed_local_date": "2026-12-02",
+  "scope": "Full-corpus unfiltered BM25/MiniLM/Qwen retrieval; dev validation only",
+  "base_commit": "f115939d99067592a40fb56880763477e8ab0129",
+  "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+  "corpus_entries": 21816,
+  "dev_queries": 1997,
+  "covered_dev_queries": 166,
+  "checks": {
+    "unit_tests_passed": 13,
+    "byte_reproducible_data_preparation": true,
+    "normalized_train_dev_test_disjoint": true,
+    "all_index_checksums_verified": true,
+    "all_dev_query_ids_and_candidate_ids_verified": true,
+    "classifier_llm_original_requirements_and_data_unchanged": true,
+    "cli_help_and_python_syntax_passed": true,
+    "slurm_bash_syntax_passed": true,
+    "pip_check_passed": true,
+    "official_test_not_evaluated": true,
+    "qwen_cli_json_verified": true,
+    "faiss_not_loaded_in_torch_process": true
+  },
+  "smoke_hits_at_3": {
+    "bm25": 4,
+    "minilm": 4,
+    "qwen": 4
+  },
+  "comparison": {
+    "bm25": {
+      "metrics": {
+        "queries": 1997,
+        "queries_with_relevant_faq": 166,
+        "queries_without_relevant_faq": 1831,
+        "coverage": 0.08312468703054582,
+        "all_queries": {
+          "hit@1": 0.04206309464196294,
+          "hit@3": 0.04656985478217326,
+          "hit@10": 0.05408112168252378,
+          "hit@50": 0.06459689534301452,
+          "mrr@10": 0.04544296603635613
+        },
+        "covered_queries": {
+          "hit@1": 0.5060240963855421,
+          "recall@1": 0.0005729355438034861,
+          "hit@3": 0.5602409638554217,
+          "recall@3": 0.0016992188937263047,
+          "hit@10": 0.6506024096385542,
+          "recall@10": 0.005295417251464357,
+          "hit@50": 0.7771084337349398,
+          "recall@50": 0.025683111210201316,
+          "mrr@10": 0.5466843564735131
+        }
+      },
+      "timing": {
+        "device": "cpu",
+        "batch_size": 32,
+        "search_seconds": 31.07,
+        "queries_per_second": 64.27516093584424,
+        "note": "Warm batched throughput; excludes load/warm-up/output I/O. Not interactive p95 latency."
+      },
+      "model": null,
+      "full_trace": "/Users/wenjie/Documents/CS/CS6120/CS6120_Final_Project/artifacts/retrieval/evaluations/bm25-dev-final/per_query.jsonl"
+    },
+    "minilm": {
+      "metrics": {
+        "queries": 1997,
+        "queries_with_relevant_faq": 166,
+        "queries_without_relevant_faq": 1831,
+        "coverage": 0.08312468703054582,
+        "all_queries": {
+          "hit@1": 0.06910365548322484,
+          "hit@3": 0.07361041562343515,
+          "hit@10": 0.07511266900350526,
+          "hit@50": 0.08062093139709564,
+          "mrr@10": 0.07143691728068294
+        },
+        "covered_queries": {
+          "hit@1": 0.8313253012048193,
+          "recall@1": 0.0010008501760106602,
+          "hit@3": 0.8855421686746988,
+          "recall@3": 0.003104941373678062,
+          "hit@10": 0.9036144578313253,
+          "recall@10": 0.010236690683450499,
+          "hit@50": 0.9698795180722891,
+          "recall@50": 0.050527774138974316,
+          "mrr@10": 0.8593947217441193
+        }
+      },
+      "timing": {
+        "device": "mps:0",
+        "batch_size": 32,
+        "search_seconds": 2.246,
+        "queries_per_second": 889.0817306737483,
+        "note": "Warm batched throughput; excludes load/warm-up/output I/O. Not interactive p95 latency."
+      },
+      "model": {
+        "kind": "hub",
+        "repo_id": "sentence-transformers/all-MiniLM-L6-v2",
+        "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "fingerprint": "ef48a353b473d18ce459dca015db486295f5d544ea504186ac97586bfb7b6b10"
+      },
+      "full_trace": "/Users/wenjie/Documents/CS/CS6120/CS6120_Final_Project/artifacts/retrieval/evaluations/minilm-dev/per_query.jsonl"
+    },
+    "qwen": {
+      "metrics": {
+        "queries": 1997,
+        "queries_with_relevant_faq": 166,
+        "queries_without_relevant_faq": 1831,
+        "coverage": 0.08312468703054582,
+        "all_queries": {
+          "hit@1": 0.07260891337005508,
+          "hit@3": 0.07661492238357537,
+          "hit@10": 0.07811717576364546,
+          "hit@50": 0.07961942914371557,
+          "mrr@10": 0.07472875980637622
+        },
+        "covered_queries": {
+          "hit@1": 0.8734939759036144,
+          "recall@1": 0.0010523126938665882,
+          "hit@3": 0.9216867469879518,
+          "recall@3": 0.0032331717596301894,
+          "hit@10": 0.9397590361445783,
+          "recall@10": 0.010605995691226645,
+          "hit@50": 0.9578313253012049,
+          "recall@50": 0.05199996098705811,
+          "mrr@10": 0.8989959839357429
+        }
+      },
+      "timing": {
+        "device": "mps:0",
+        "batch_size": 32,
+        "search_seconds": 38.478,
+        "queries_per_second": 51.899984785280694,
+        "note": "Warm batched throughput; excludes load/warm-up/output I/O. Not interactive p95 latency."
+      },
+      "model": {
+        "kind": "hub",
+        "repo_id": "Qwen/Qwen3-Embedding-0.6B",
+        "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+        "fingerprint": "29782e38da8f50d372c32628b12673258009e2480304fda9fbc551ca1ef77ee8"
+      },
+      "full_trace": "/Users/wenjie/Documents/CS/CS6120/CS6120_Final_Project/artifacts/retrieval/evaluations/qwen-dev/per_query.jsonl"
+    }
+  },
+  "limitations": [
+    "Only 7 of 77 intents currently have label-matched FAQs.",
+    "Relevance uses intent tags, not human answerability.",
+    "No reranker, classifier filtering, confidence threshold or LLM integration.",
+    "Runtime verified on this Mac; SLURM script syntax checked, no Explorer job submitted."
+  ]
+}

@@ -1,0 +1,391 @@
+{
+  "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "examples": [
+    {
+      "backend": "bm25",
+      "query": "The ATM kept my bank card. How can I get it back?",
+      "expected_intent": "card_swallowed",
+      "hit_at_3": true,
+      "top3": [
+        {
+          "id": "bitext-23985",
+          "question": "the ATM swallowed my Master Card, how can I get back it?",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 17.641988877615052
+        },
+        {
+          "id": "bitext-23740",
+          "question": "the atm didnt return my master card how can i get back it",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 16.976010383699787
+        },
+        {
+          "id": "bitext-23748",
+          "question": "the ATM did not return my credit card, how can I get back it ?",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 16.358483729943188
+        }
+      ]
+    },
+    {
+      "backend": "bm25",
+      "query": "I forgot my password. How can I reset it?",
+      "expected_intent": "passcode_forgotten",
+      "hit_at_3": true,
+      "top3": [
+        {
+          "id": "bitext-20994",
+          "question": "i dont have a password how can i get it",
+          "intents": [
+            "passcode_forgotten"
+          ],
+          "retrieval_score": 12.417306884052019
+        },
+        {
+          "id": "bitext-21063",
+          "question": "i dont have an password how can i get it",
+          "intents": [
+            "passcode_forgotten"
+          ],
+          "retrieval_score": 12.417306884052019
+        },
+        {
+          "id": "bitext-21404",
+          "question": "i dont hasve a password how can i get it",
+          "intents": [
+            "passcode_forgotten"
+          ],
+          "retrieval_score": 12.417306884052019
+        }
+      ]
+    },
+    {
+      "backend": "bm25",
+      "query": "How do I activate my new card?",
+      "expected_intent": "activate_my_card",
+      "hit_at_3": true,
+      "top3": [
+        {
+          "id": "bitext-00861",
+          "question": "I have a new card and I want to activate it, how do I do it?",
+          "intents": [
+            "activate_my_card"
+          ],
+          "retrieval_score": 14.969408159112962
+        },
+        {
+          "id": "bitext-00518",
+          "question": "I have received a new card and I want to activate it, how do I do it?",
+          "intents": [
+            "activate_my_card"
+          ],
+          "retrieval_score": 14.529709534433614
+        },
+        {
+          "id": "bitext-00061",
+          "question": "I have a new card and I want to activate it",
+          "intents": [
+            "activate_my_card"
+          ],
+          "retrieval_score": 14.300419115884564
+        }
+      ]
+    },
+    {
+      "backend": "bm25",
+      "query": "How can I close my bank account?",
+      "expected_intent": "terminate_account",
+      "hit_at_3": true,
+      "top3": [
+        {
+          "id": "bitext-15034",
+          "question": "i do not wanna keep  my account how can i close it",
+          "intents": [
+            "terminate_account"
+          ],
+          "retrieval_score": 14.011322602897053
+        },
+        {
+          "id": "bitext-15486",
+          "question": "how do i close a account",
+          "intents": [
+            "terminate_account"
+          ],
+          "retrieval_score": 13.760334640414134
+        },
+        {
+          "id": "bitext-15053",
+          "question": "i do not wanna keep my user account how can i close it",
+          "intents": [
+            "terminate_account"
+          ],
+          "retrieval_score": 13.513576976160678
+        }
+      ]
+    },
+    {
+      "backend": "minilm",
+      "query": "The ATM kept my bank card. How can I get it back?",
+      "expected_intent": "card_swallowed",
+      "hit_at_3": true,
+      "top3": [
+        {
+          "id": "bitext-23748",
+          "question": "the ATM did not return my credit card, how can I get back it ?",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.8719967603683472
+        },
+        {
+          "id": "bitext-23757",
+          "question": "the atm did not return my credit card can i retrieve it",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.8662222027778625
+        },
+        {
+          "id": "bitext-24183",
+          "question": "the atm did not return my credit card i need help to retrieve it",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.8600809574127197
+        }
+      ]
+    },
+    {
+      "backend": "minilm",
+      "query": "I forgot my password. How can I reset it?",
+      "expected_intent": "passcode_forgotten",
+      "hit_at_3": true,
+      "top3": [
+        {
+          "id": "bitext-20992",
+          "question": "I got to get a password, how could I do it?",
+          "intents": [
+            "passcode_forgotten"
+          ],
+          "retrieval_score": 0.7105494737625122
+        },
+        {
+          "id": "bitext-21200",
+          "question": "I  got to get a password, how can I do it?",
+          "intents": [
+            "passcode_forgotten"
+          ],
+          "retrieval_score": 0.710292398929596
+        },
+        {
+          "id": "bitext-21375",
+          "question": "I got to get a password, how can I do it?",
+          "intents": [
+            "passcode_forgotten"
+          ],
+          "retrieval_score": 0.710292398929596
+        }
+      ]
+    },
+    {
+      "backend": "minilm",
+      "query": "How do I activate my new card?",
+      "expected_intent": "activate_my_card",
+      "hit_at_3": true,
+      "top3": [
+        {
+          "id": "bitext-00861",
+          "question": "I have a new card and I want to activate it, how do I do it?",
+          "intents": [
+            "activate_my_card"
+          ],
+          "retrieval_score": 0.9676907062530518
+        },
+        {
+          "id": "bitext-00518",
+          "question": "I have received a new card and I want to activate it, how do I do it?",
+          "intents": [
+            "activate_my_card"
+          ],
+          "retrieval_score": 0.9667752981185913
+        },
+        {
+          "id": "bitext-00061",
+          "question": "I have a new card and I want to activate it",
+          "intents": [
+            "activate_my_card"
+          ],
+          "retrieval_score": 0.9499074816703796
+        }
+      ]
+    },
+    {
+      "backend": "minilm",
+      "query": "How can I close my bank account?",
+      "expected_intent": "terminate_account",
+      "hit_at_3": true,
+      "top3": [
+        {
+          "id": "bitext-15486",
+          "question": "how do i close a account",
+          "intents": [
+            "terminate_account"
+          ],
+          "retrieval_score": 0.8555378317832947
+        },
+        {
+          "id": "bitext-15143",
+          "question": "i want help closing an account",
+          "intents": [
+            "terminate_account"
+          ],
+          "retrieval_score": 0.8289816975593567
+        },
+        {
+          "id": "bitext-15141",
+          "question": "I want assistance to close an account",
+          "intents": [
+            "terminate_account"
+          ],
+          "retrieval_score": 0.822685956954956
+        }
+      ]
+    },
+    {
+      "backend": "qwen",
+      "query": "The ATM kept my bank card. How can I get it back?",
+      "expected_intent": "card_swallowed",
+      "hit_at_3": true,
+      "top3": [
+        {
+          "id": "bitext-24082",
+          "question": "how can I get back an credit card by an ATM?",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.8287003040313721
+        },
+        {
+          "id": "bitext-23665",
+          "question": "the ATM didn't return my credit card, can you help me getting back it?",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.821927547454834
+        },
+        {
+          "id": "bitext-23895",
+          "question": "the ATM didn't return my credit card, is it possible t recover it?",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.818394660949707
+        }
+      ]
+    },
+    {
+      "backend": "qwen",
+      "query": "I forgot my password. How can I reset it?",
+      "expected_intent": "passcode_forgotten",
+      "hit_at_3": true,
+      "top3": [
+        {
+          "id": "bitext-21650",
+          "question": "I do not have a password , how can I get it?",
+          "intents": [
+            "passcode_forgotten"
+          ],
+          "retrieval_score": 0.7009701132774353
+        },
+        {
+          "id": "bitext-20991",
+          "question": "I got to get a password, where can I do it?",
+          "intents": [
+            "passcode_forgotten"
+          ],
+          "retrieval_score": 0.700481653213501
+        },
+        {
+          "id": "bitext-20969",
+          "question": "I got to get a password, where could I do it?",
+          "intents": [
+            "passcode_forgotten"
+          ],
+          "retrieval_score": 0.7002332806587219
+        }
+      ]
+    },
+    {
+      "backend": "qwen",
+      "query": "How do I activate my new card?",
+      "expected_intent": "activate_my_card",
+      "hit_at_3": true,
+      "top3": [
+        {
+          "id": "bitext-00518",
+          "question": "I have received a new card and I want to activate it, how do I do it?",
+          "intents": [
+            "activate_my_card"
+          ],
+          "retrieval_score": 0.8945327401161194
+        },
+        {
+          "id": "bitext-00861",
+          "question": "I have a new card and I want to activate it, how do I do it?",
+          "intents": [
+            "activate_my_card"
+          ],
+          "retrieval_score": 0.8902989625930786
+        },
+        {
+          "id": "bitext-00351",
+          "question": "i have received a new card and i wanna activate it what should i do",
+          "intents": [
+            "activate_my_card"
+          ],
+          "retrieval_score": 0.8802592754364014
+        }
+      ]
+    },
+    {
+      "backend": "qwen",
+      "query": "How can I close my bank account?",
+      "expected_intent": "terminate_account",
+      "hit_at_3": true,
+      "top3": [
+        {
+          "id": "bitext-15233",
+          "question": "I'd like to close an account where can i do it",
+          "intents": [
+            "terminate_account"
+          ],
+          "retrieval_score": 0.7812505960464478
+        },
+        {
+          "id": "bitext-15545",
+          "question": "I'd like to close an account how can i do it",
+          "intents": [
+            "terminate_account"
+          ],
+          "retrieval_score": 0.7566140294075012
+        },
+        {
+          "id": "bitext-15120",
+          "question": "I have an accounmt I want to close",
+          "intents": [
+            "terminate_account"
+          ],
+          "retrieval_score": 0.7558578252792358
+        }
+      ]
+    }
+  ],
+  "qwen_cli_json_verified": true,
+  "faiss_not_loaded_in_torch_process": true
+}

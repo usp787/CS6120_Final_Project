@@ -3,7 +3,7 @@
 CS6120 Natural Language Processing · Final Project
 Team: Jiarui Zha, Sijing Zhang, Xueyan Zhang, Wenjie Liu
 
-> **Draft · updated 11/29.** Written from our project proposal, with these changes:
+> **Draft · updated 12/02.** Written from our project proposal, with these changes:
 >
 > - **Grounded reply generation is now a required part of the pipeline**, not an optional extension (professor's feedback, 11/29). Every reply cites the FAQ entries it used, and the demo links each citation to that entry so readers can check the grounding.
 > - **The FAQ knowledge base is scaled up** with a public banking support dataset, so dense retrieval and reranking have real distractors to filter out. A second public dataset tests the hand-off to a human agent (professor's feedback, 11/29).
@@ -192,7 +192,7 @@ The choice was made on the dev set, by a rule fixed before the run: switch from 
 - **Run to run, v1 repeats within a point.** It cites the gold entry in 92.5% of test items (92.9% in the first run) and hands off 73.6% in both runs.
 - **Some Bitext answers name a card brand from the question.** For example, the answer to "my amex ws stolen" says to call American Express customer service, and v1 repeated that. The FAQ builder should drop or reword such entries.
 
-## Status (11/30)
+## Status (12/02)
 
 Setup on Explorer is done, and the data and the generation step have started.
 
@@ -204,7 +204,8 @@ Setup on Explorer is done, and the data and the generation step have started.
 - [x] Add Bitext and BANKING77-OOS to `data/`, and map Bitext intents to BANKING77 (the map is a draft to review)
 - [x] TF-IDF + Logistic Regression on BANKING77 (test accuracy 0.8899, macro-F1 0.8903; [metrics](results/intent_baseline/metrics.json) and [confusion matrix](results/intent_baseline/confusion_matrix.csv))
 - [ ] DistilBERT fine-tuning
-- [ ] Retrieval pipeline and baselines
+- [x] Unfiltered BM25, MiniLM and Qwen retrieval: data preparation, persistent indexes, query CLI and dev evaluation (12/02; see below)
+- [ ] Retrieval reranking, classifier intent filtering and calibrated hand-off
 - [x] Grounded reply generation, first version: JSON output with checked citations, hand-off, and a smoke test that passes on an H200
 - [x] Sentence-by-sentence citations: in the smoke test, every sentence that states a fact cites its entry
 - [x] Generation test set (840 items) and first batch evaluation (11/30)
@@ -214,6 +215,153 @@ Setup on Explorer is done, and the data and the generation step have started.
 - [ ] Reply and hand-off evaluation
 - [ ] End-to-end demo UI with citation links
 - [ ] Later, optional: faster Qwen replies with its multi-token prediction layer (`MTP=2`)
+
+## Unfiltered retrieval (12/02)
+
+This implementation searches the **entire FAQ corpus**, including untagged distractors. It does not call an intent
+classifier, a reranker or the reply generator. It adds:
+
+| File | Responsibility |
+|---|---|
+| `assistant/retrieval_data.py` | FAQ validation, duplicate-aware query splits, coverage reports and artifact checksums |
+| `assistant/retrieval_backends.py` | BM25; Qwen/MiniLM encoding and FAISS; pinned model files; index construction |
+| `assistant/faiss_worker.py` | macOS FAISS-only worker, avoiding conflicting FAISS/PyTorch OpenMP runtimes |
+| `assistant/retrieval.py` | `FAQRetriever`, ranked results and lookup of cited FAQ records |
+| `assistant/retrieval_metrics.py` | Hit@k, Recall@k and MRR with explicit coverage denominators |
+| `scripts/prepare_retrieval_data.py` | Freeze the FAQ corpus and prepare BANKING77 train/dev/test query files |
+| `scripts/build_retrieval_index.py` | Build one BM25, MiniLM or Qwen index |
+| `scripts/search_faq.py` | Query a saved index; `--json` includes full answers and candidate rankings |
+| `scripts/eval_retrieval.py` | Evaluate one index, writing summary metrics, per-intent metrics and per-query rankings |
+| `configs/retrieval.json` | Text format, model IDs, dimensions, query prompts, batch size and ranking depths |
+| `tests/test_retrieval.py` | Data isolation, ranking/metric correctness, snapshot integrity and MPS loading checks |
+| `slurm/retrieval.slurm` | Build/evaluate with Explorer's existing rag environment and local embedding weights |
+
+### Data and evaluation scope
+
+The current snapshot has **21,816 Bitext FAQs**: 6,125 entries mapped to 7 BANKING77 intents and 15,691 untagged
+distractors. The 70 other BANKING77 intents still need reviewed core FAQs. `--core-faq <file.jsonl>` accepts optional
+entries with `id`, `question`, `answer`, `source` and `intents`; no placeholder banking answers are generated.
+`--require-all-intents` makes preparation fail if coverage is incomplete.
+
+Preparation keeps normalized duplicate training questions in the same split and excludes 7 training rows whose
+normalized text also occurs in the official test set. Normalization is case folding plus whitespace collapsing.
+With seed 6120 and a 20% development fraction, the new splits have **7,999 train, 1,997 dev and 3,080 test** queries.
+The original dataset files and all official test rows remain unchanged. Any conflicting-label training duplicates
+would also be excluded and listed in `splits.json` (none in this snapshot). These retrieval splits are proposed
+shared splits; existing classifier training has not been changed.
+
+Only **166 of the 1,997 dev queries** currently have a label-matched FAQ. Evaluation searches the full corpus for
+every query and reports both all-query Hit/MRR (uncovered queries count as misses) and covered-query metrics.
+Recall is undefined for zero-positive queries, so it is averaged only over covered queries. Relevant documents
+are all entries tagged with the query's true intent, irrespective of where they rank. This is an intent-label
+proxy for relevance, not a human assessment that an answer fully addresses the question.
+
+The first-stage text is the FAQ question. Both dense encoders produce normalized float32 vectors; FAISS uses
+`IndexFlatIP`. Qwen queries use the model's `query` prompt, documents use no prompt. Input length is capped at 256
+tokens; full FAQ answers remain intact for later generation/citation display. The default candidate depth is 50,
+and the returned `entries` contain the top 3. There is no rejection threshold in this phase.
+
+### Initial validation results (12/02)
+
+All three indexes contain all 21,816 FAQs. Each method searched all 1,997 dev queries without intent filtering.
+The following metrics apply to the **166 dev queries with label-matched FAQs**, spanning 7 intents:
+
+| Backend | Hit@1 | Hit@3 | MRR@10 |
+|---|---|---|---|
+| BM25 | 50.60% | 56.02% | 0.5467 |
+| MiniLM | 83.13% | 88.55% | 0.8594 |
+| Qwen3-Embedding-0.6B | 87.35% | 92.17% | 0.8990 |
+
+The [validation report](results/retrieval/2026-12-02/validation.json) records both covered-query and all-query
+metrics, environment/model versions and checks. That folder also contains per-intent CSVs, example query results,
+the data coverage/split reports, 13 passing unit tests and the exact Mac environment packages. Four manual query
+examples per backend all found a label-matched FAQ in their top 3; full per-query dev traces remain in the ignored
+artifact directory. Data preparation was reproduced byte for byte, and all candidate IDs were checked against
+the frozen FAQ snapshot. **The official test set has not been evaluated.**
+
+This run used CPU BM25, MPS embeddings, and an isolated CPU FAISS worker on macOS. The Explorer job script was
+syntax-checked but no cluster job was submitted. Core FAQ coverage, reranking and intent filtering remain pending.
+
+### Run locally
+
+From the repo root, for a fresh environment and fresh artifact directories:
+
+```bash
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements-retrieval.txt
+PY=.venv/bin/python
+
+$PY scripts/prepare_retrieval_data.py
+$PY scripts/build_retrieval_index.py --backend bm25
+$PY scripts/build_retrieval_index.py --backend minilm --device auto --revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+$PY scripts/build_retrieval_index.py --backend qwen --device auto --revision 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
+
+$PY scripts/search_faq.py --index artifacts/retrieval/indexes/qwen --query "The ATM kept my bank card. How can I get it back?" --offline
+
+for backend in bm25 minilm qwen; do
+  $PY scripts/eval_retrieval.py --index artifacts/retrieval/indexes/$backend \
+    --out artifacts/retrieval/evaluations/$backend-dev --split dev --offline
+done
+
+$PY -m unittest discover -s tests -v
+```
+
+`--device auto` chooses CUDA, then Apple MPS, then CPU. Explicit `--device cpu`, `mps` or `cuda` is also supported.
+On macOS, FAISS runs in a separate lightweight process because PyPI FAISS/PyTorch wheels can load conflicting
+OpenMP runtimes. Query vectors are sent to that process; model weights stay in the main process. Runtime safety
+checks are not disabled. MPS weights are staged on CPU before moving to the GPU. Linux uses FAISS in-process.
+
+The first dense build downloads weights unless `--model-path` points to an existing local model. Hub revisions and
+weight/tokenizer/config fingerprints are stored in the index. Queries reuse those exact files. `--offline` avoids
+network downloads; an initial offline build also needs a cached revision supplied with `--revision` or a local path.
+
+Artifacts go under ignored `artifacts/retrieval/`: `data/` holds the fixed FAQ/query files, and each `indexes/<backend>/`
+contains its FAQ snapshot, row IDs, model/index metadata and search data. Dense indexes also retain `embeddings.npy`.
+An existing nonempty output directory is **never overwritten**. To rebuild, choose a new `--out`; pass the corresponding
+`--data` or `--index` to subsequent commands. Failed builds have no final manifest and cannot be loaded as valid indexes.
+
+Evaluation writes `metrics.json`, `per_intent.csv`, `per_query.jsonl` and a checksum manifest. The official test split
+is available with `--split test`, but development validation uses `dev`; freeze the configuration before test reporting.
+Reported speed is warm **batched throughput**, excluding model/index loading, warm-up and output I/O. It is not p95
+interactive latency. Full candidate traces stay in the artifact directory; compact validation results can be kept in Git.
+
+### Python interface
+
+```python
+from assistant.retrieval import FAQRetriever
+
+retriever = FAQRetriever("artifacts/retrieval/indexes/qwen", offline=True)
+result = retriever.search("The ATM kept my card.")
+result.entries        # Full top-3 FAQ dicts, best first; id/question/answer/source/intents plus retrieval scores
+result.ranked_hits    # Compact top-50 IDs, scores and ranks; reranker_score is None in this phase
+result.filter_info    # {"mode": "none", "eligible_count": 21816}
+result.kb_version     # Identifies the exact FAQ snapshot
+retriever.get_entry(result.entries[0]["id"])  # Resolve against the same snapshot
+retriever.close()     # Release the encoder and, on macOS, the persistent FAISS worker
+```
+
+`search_many([...])` encodes queries in batches. Empty/whitespace-only queries are rejected. Technical failures
+(missing models, changed weights, inconsistent IDs or corrupted files) raise errors rather than being counted as
+out-of-scope user questions. This phase does not pass anything to `generate()`; future integration must still guard
+against empty retrieval results because an empty FAQ list means the generator's closed-book baseline.
+
+### Use the existing Explorer setup
+
+From the repo root on Explorer, after the existing model/environment setup:
+
+```bash
+module load python/3.13.5
+RAG_PY=/scratch/$USER/cs6120/venvs/rag/bin/python
+$RAG_PY scripts/prepare_retrieval_data.py --out /scratch/$USER/cs6120/retrieval/data
+mkdir -p logs
+TASK=build BACKEND=minilm sbatch slurm/retrieval.slurm
+TASK=build BACKEND=qwen sbatch slurm/retrieval.slurm
+# After each build succeeds:
+TASK=eval BACKEND=qwen sbatch slurm/retrieval.slurm
+```
+
+BM25 can be built/evaluated with the same Python commands on CPU; no GPU is needed. The SLURM script has build/eval
+modes and uses local model folders from `fetch_models.py`. These jobs do not start or modify the LLM server.
 
 ## Running on Explorer
 

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "document_text": "question",
+  "candidate_k": 50,
+  "top_k": 3,
+  "batch_size": 32,
+  "max_seq_length": 256,
+  "bm25": {"k1": 1.5, "b": 0.75},
+  "models": {
+    "minilm": {
+      "repo_id": "sentence-transformers/all-MiniLM-L6-v2",
+      "dimension": 384,
+      "query_prompt_name": null
+    },
+    "qwen": {
+      "repo_id": "Qwen/Qwen3-Embedding-0.6B",
+      "dimension": 1024,
+      "query_prompt_name": "query"
+    }
+  }
+}

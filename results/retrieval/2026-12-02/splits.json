@@ -1,0 +1,20 @@
+{
+  "seed": 6120,
+  "dev_fraction": 0.2,
+  "duplicate_train_groups": 4,
+  "train_test_overlap_ids_excluded": [
+    "banking77-train-01722",
+    "banking77-train-03103",
+    "banking77-train-03116",
+    "banking77-train-04476",
+    "banking77-train-04576",
+    "banking77-train-06984",
+    "banking77-train-09921"
+  ],
+  "ambiguous_train_ids_excluded": [],
+  "sizes": {
+    "train": 7999,
+    "dev": 1997,
+    "test": 3080
+  }
+}

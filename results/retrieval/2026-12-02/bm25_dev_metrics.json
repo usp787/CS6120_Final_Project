@@ -1,0 +1,100 @@
+{
+  "backend": "bm25",
+  "split": "dev",
+  "limit": null,
+  "filter_mode": "none",
+  "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+  "corpus_entries": 21816,
+  "candidate_k": 50,
+  "metrics": {
+    "queries": 1997,
+    "queries_with_relevant_faq": 166,
+    "queries_without_relevant_faq": 1831,
+    "coverage": 0.08312468703054582,
+    "all_queries": {
+      "hit@1": 0.04206309464196294,
+      "hit@3": 0.04656985478217326,
+      "hit@10": 0.05408112168252378,
+      "hit@50": 0.06459689534301452,
+      "mrr@10": 0.04544296603635613
+    },
+    "covered_queries": {
+      "hit@1": 0.5060240963855421,
+      "recall@1": 0.0005729355438034861,
+      "hit@3": 0.5602409638554217,
+      "recall@3": 0.0016992188937263047,
+      "hit@10": 0.6506024096385542,
+      "recall@10": 0.005295417251464357,
+      "hit@50": 0.7771084337349398,
+      "recall@50": 0.025683111210201316,
+      "mrr@10": 0.5466843564735131
+    }
+  },
+  "relevance_rule": "query.intent in entry.intents; no classifier predictions are used",
+  "timing": {
+    "device": "cpu",
+    "batch_size": 32,
+    "search_seconds": 31.07,
+    "queries_per_second": 64.27516093584424,
+    "note": "Warm batched throughput; excludes load/warm-up/output I/O. Not interactive p95 latency."
+  },
+  "index_manifest_sha256": "2a602ab1384e576f1e8038280694eb89f168cd1849ef2fe1bbb324712c094420",
+  "data_manifest_sha256": "0f5d29a6707121db82d46b7e71ba5aa3d74b9b12cb03e3eac616f54f4ad108ca",
+  "query_file_sha256": "1ec6a7b899beb674eadc410cc6643e0baa325ddd111d9c1b2b999af5b92f55e2",
+  "runtime_packages": {
+    "numpy": "2.5.5",
+    "rank-bm25": "0.2.2"
+  },
+  "faiss_isolated_process": false,
+  "index_configuration": {
+    "schema_version": 1,
+    "kind": "retrieval_index",
+    "backend": "bm25",
+    "filter_mode": "none",
+    "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+    "n_entries": 21816,
+    "document_text": "question",
+    "config": {
+      "schema_version": 1,
+      "document_text": "question",
+      "candidate_k": 50,
+      "top_k": 3,
+      "batch_size": 32,
+      "max_seq_length": 256,
+      "bm25": {
+        "k1": 1.5,
+        "b": 0.75
+      },
+      "models": {
+        "minilm": {
+          "repo_id": "sentence-transformers/all-MiniLM-L6-v2",
+          "dimension": 384,
+          "query_prompt_name": null
+        },
+        "qwen": {
+          "repo_id": "Qwen/Qwen3-Embedding-0.6B",
+          "dimension": 1024,
+          "query_prompt_name": "query"
+        }
+      }
+    },
+    "source_data_manifest_sha256": "0f5d29a6707121db82d46b7e71ba5aa3d74b9b12cb03e3eac616f54f4ad108ca",
+    "score_type": "bm25",
+    "tokenizer": "unicode_word_casefold_v1",
+    "device": "cpu",
+    "packages": {
+      "numpy": "2.5.5",
+      "rank-bm25": "0.2.2"
+    },
+    "build_seconds": 0.09,
+    "implementation_sha256": {
+      "assistant/retrieval_backends.py": "e39ad0fbf13c3f7204738bccaaf70a60ee054a18d62d29f77827591af6f4bcd6",
+      "assistant/retrieval_data.py": "365a52cd788b91076f8a300949878209fb71cf0dd0ee3996dee906f32f9d6141"
+    },
+    "files": {
+      "faq.jsonl": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+      "row_ids.json": "0dc31862f6a3a0485ae02c96768cee245cad4fcdcc5b1377eb8dca337c12e5db",
+      "tokens.json": "18e3536ecac43e7a8e89b636188c3ec04a369c85ceae5bc8687d4d66b8537e10"
+    }
+  }
+}

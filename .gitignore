@@ -7,3 +7,7 @@ logs/
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Local retrieval environment and reproducible (large) index/data artifacts
+.venv/
+artifacts/

@@ -1,0 +1,24 @@
+test_duplicate_groups_and_test_overlap_do_not_leak (test_retrieval.DataAndMetricTests.test_duplicate_groups_and_test_overlap_do_not_leak) ... ok
+test_encoder_uses_query_prompt_only_on_queries (test_retrieval.DataAndMetricTests.test_encoder_uses_query_prompt_only_on_queries) ... ok
+test_faiss_scores_match_cosine_and_do_not_return_padding_ids (test_retrieval.DataAndMetricTests.test_faiss_scores_match_cosine_and_do_not_return_padding_ids) ... ok
+test_faq_validation_and_coverage (test_retrieval.DataAndMetricTests.test_faq_validation_and_coverage) ... ok
+test_model_fingerprint_detects_weight_changes (test_retrieval.DataAndMetricTests.test_model_fingerprint_detects_weight_changes) ... ok
+test_mps_weights_are_loaded_on_cpu_before_device_transfer (test_retrieval.DataAndMetricTests.test_mps_weights_are_loaded_on_cpu_before_device_transfer) ... ok
+test_multiple_positive_metrics_and_uncovered_denominators (test_retrieval.DataAndMetricTests.test_multiple_positive_metrics_and_uncovered_denominators) ... ok
+test_bm25_saved_index_ranking_and_citation_snapshot (test_retrieval.RetrievalTests.test_bm25_saved_index_ranking_and_citation_snapshot) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_existing_artifact_is_not_overwritten (test_retrieval.RetrievalTests.test_existing_artifact_is_not_overwritten) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_modified_snapshot_rejected (test_retrieval.RetrievalTests.test_modified_snapshot_rejected) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_reordered_ids_rejected_even_with_updated_checksum (test_retrieval.RetrievalTests.test_reordered_ids_rejected_even_with_updated_checksum) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_small_corpus_and_invalid_queries (test_retrieval.RetrievalTests.test_small_corpus_and_invalid_queries) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_untagged_distractor_is_still_searchable (test_retrieval.RetrievalTests.test_untagged_distractor_is_still_searchable) ... Building bm25: 5 FAQ entries, text=question
+ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 1.239s
+
+OK
