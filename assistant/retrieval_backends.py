@@ -25,6 +25,13 @@ def tokenize(text: str) -> list[str]:
     return re.findall(r"\w+", text.casefold())
 
 
+def validate_allowed_rows(rows: list[int] | None, size: int) -> None:
+    if rows is not None and (not isinstance(rows, list)
+            or any(type(i) is not int or not 0 <= i < size for i in rows)
+            or len(set(rows)) != len(rows)):
+        raise ValueError("Eligible rows must be distinct valid corpus row IDs")
+
+
 def model_fingerprint(path: Path) -> str:
     """Verify local weights/tokenizer/config as well as the index's own files."""
     files = {}
@@ -116,16 +123,19 @@ class BM25Backend:
         self.model = BM25Okapi(tokens, k1=params["k1"], b=params["b"])
         self.size = len(tokens)
 
-    def search(self, queries: list[str], k: int) -> list[list[tuple[int, float]]]:
+    def search(self, queries: list[str], k: int, allowed_rows: list[int] | None = None) -> list[list[tuple[int, float]]]:
         if k < 1:
             raise ValueError("k must be positive")
+        validate_allowed_rows(allowed_rows, self.size)
+        eligible = np.arange(self.size) if allowed_rows is None else np.asarray(sorted(allowed_rows), dtype=np.int64)
         results = []
         for query in queries:
             scores = self.model.get_scores(tokenize(query))
             if not np.isfinite(scores).all():
                 raise ValueError("BM25 returned non-finite scores")
             # Corpus rows are sorted by stable FAQ id; ties keep that order.
-            order = np.argsort(-scores, kind="stable")[:min(k, self.size)]
+            # Keep corpus-wide BM25 statistics; restrict rows before selecting top-k.
+            order = eligible[np.argsort(-scores[eligible], kind="stable")[:k]]
             results.append([(int(i), float(scores[i])) for i in order])
         return results
 
@@ -205,14 +215,18 @@ class DenseBackend:
         if self._finalizer is not None:
             self._finalizer()
 
-    def search(self, vectors: np.ndarray, k: int) -> list[list[tuple[int, float]]]:
+    def search(self, vectors: np.ndarray, k: int, allowed_rows: list[int] | None = None) -> list[list[tuple[int, float]]]:
         if k < 1:
             raise ValueError("k must be positive")
+        validate_allowed_rows(allowed_rows, self.size)
         vectors = np.ascontiguousarray(vectors, dtype=np.float32)
         if vectors.ndim != 2 or vectors.shape[1] != self.dimension or not np.isfinite(vectors).all():
             raise ValueError("Query embeddings do not match the index")
+        result_size = min(k, self.size if allowed_rows is None else len(allowed_rows))
+        if result_size == 0 or len(vectors) == 0:
+            return [[] for _ in vectors]
         if self._process is not None:
-            request = {"shape": list(vectors.shape), "k": k,
+            request = {"shape": list(vectors.shape), "k": k, "allowed_rows": allowed_rows,
                        "vectors": base64.b64encode(vectors.tobytes()).decode("ascii")}
             with self._lock:
                 self._process.stdin.write(json.dumps(request) + "\n")
@@ -221,13 +235,17 @@ class DenseBackend:
             scores = np.asarray(response["scores"], dtype=np.float32)
             indices = np.asarray(response["indices"], dtype=np.int64)
         else:
-            scores, indices = self.index.search(vectors, min(k, self.size))
-        if scores.shape != (len(vectors), min(k, self.size)) or indices.shape != scores.shape:
+            from .faiss_worker import search_index
+            scores, indices = search_index(self.index, vectors, k, allowed_rows)
+        if scores.shape != (len(vectors), result_size) or indices.shape != scores.shape:
             raise ValueError("FAISS returned an invalid result shape")
         results = []
+        allowed_set = None if allowed_rows is None else set(allowed_rows)
         for row_ids, row_scores in zip(indices, scores):
             if any(i < 0 or i >= self.size for i in row_ids) or not np.isfinite(row_scores).all():
                 raise ValueError("FAISS returned an invalid row or score")
+            if allowed_set is not None and any(i not in allowed_set for i in row_ids):
+                raise ValueError("FAISS returned a row outside the intent filter")
             results.append(sorted([(int(i), float(s)) for i, s in zip(row_ids, row_scores)],
                                   key=lambda item: (-item[1], item[0])))
         return results

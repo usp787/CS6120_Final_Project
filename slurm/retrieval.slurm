@@ -12,6 +12,8 @@
 # TASK=build BACKEND=qwen sbatch slurm/retrieval.slurm
 # TASK=eval BACKEND=qwen sbatch slurm/retrieval.slurm
 # DATA_DIR, INDEX_DIR, RESULT_DIR and RETRIEVAL_BATCH_SIZE can override the defaults.
+# For stage 2: TASK=eval RERANK=1 QUERY_SCOPE=covered BACKEND=qwen sbatch slurm/retrieval.slurm
+# Predicted filtering: FILTER_MODE=predicted PREDICTIONS_FILE=/path/to/dev_predictions.json
 # This job uses the existing rag env and local embedding weights; it never starts an LLM.
 set -euo pipefail
 module load python/3.13.5
@@ -45,8 +47,18 @@ case "$TASK" in
       --device cuda --batch-size "$RETRIEVAL_BATCH_SIZE" --offline "${MODEL_ARGS[@]}"
     ;;
   eval)
+    EVAL_ARGS=(--query-scope "${QUERY_SCOPE:-all}" --filter-mode "${FILTER_MODE:-none}"
+      --intent-top-k "${INTENT_TOP_K:-3}" --min-intent-confidence "${MIN_INTENT_CONFIDENCE:-0}"
+      --intent-fallback "${INTENT_FALLBACK:-unfiltered}")
+    if [ "${RERANK:-0}" = 1 ]; then
+      EVAL_ARGS+=(--rerank --reranker-model-path "$ROOT/models/bge-reranker-v2-m3"
+        --reranker-batch-size "${RERANK_BATCH_SIZE:-32}")
+    fi
+    if [ "${FILTER_MODE:-none}" = predicted ]; then
+      EVAL_ARGS+=(--predictions "${PREDICTIONS_FILE:?Set PREDICTIONS_FILE for predicted filtering}")
+    fi
     "$RAG_PY" scripts/eval_retrieval.py --index "$INDEX_DIR" --data "$DATA_DIR" --out "$RESULT_DIR" --split dev \
-      --device cuda --batch-size "$RETRIEVAL_BATCH_SIZE" --offline "${MODEL_ARGS[@]}"
+      --device cuda --batch-size "$RETRIEVAL_BATCH_SIZE" --offline "${MODEL_ARGS[@]}" "${EVAL_ARGS[@]}"
     ;;
   *) echo "TASK must be build or eval" >&2; exit 1 ;;
 esac

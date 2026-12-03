@@ -1,0 +1,114 @@
+{
+  "completed_local_date": "2026-12-03",
+  "base_commit": "2c9562d17d7f8822e11a8365c591c348feeda488",
+  "scope": "Stage 2: BGE reranking, exact predicted-intent filter interface, paired covered-dev evaluation",
+  "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+  "corpus_entries": 21816,
+  "full_dev_queries": 1997,
+  "evaluated_covered_dev_queries": 166,
+  "covered_intents": 7,
+  "checks": {
+    "unit_tests_passed": 27,
+    "real_model_structural_smoke_cases": 12,
+    "macos_faiss_isolation_checked": true,
+    "all_evaluation_artifact_checksums_verified": true,
+    "evaluation_implementation_hashes_match": true,
+    "all_candidate_ids_ranks_and_scores_verified": true,
+    "paired_candidate_sets_preserved": true,
+    "phase1_qwen_candidate_sets_match_for_all_166_queries": true,
+    "classifier_llm_and_source_data_unchanged": true,
+    "python_syntax_passed": true,
+    "slurm_bash_syntax_passed": true,
+    "qwen_rerank_filter_cli_json_verified": true
+  },
+  "before_reranking": {
+    "hit@1": 0.8734939759036144,
+    "recall@1": 0.0010523126938665882,
+    "hit@3": 0.9216867469879518,
+    "recall@3": 0.0032331717596301894,
+    "hit@10": 0.9397590361445783,
+    "recall@10": 0.010605995691226645,
+    "hit@50": 0.9578313253012049,
+    "recall@50": 0.05199996098705811,
+    "mrr@10": 0.8989959839357429
+  },
+  "after_reranking": {
+    "hit@1": 0.8975903614457831,
+    "recall@1": 0.0010785653493832576,
+    "hit@3": 0.927710843373494,
+    "recall@3": 0.003218064392731386,
+    "hit@10": 0.9518072289156626,
+    "recall@10": 0.010777545390233104,
+    "hit@50": 0.9578313253012049,
+    "recall@50": 0.05199996098705811,
+    "mrr@10": 0.9155287817938421
+  },
+  "paired_changes": {
+    "hit@1": {
+      "unchanged": 150,
+      "improved": 10,
+      "worsened": 6
+    },
+    "hit@3": {
+      "unchanged": 157,
+      "worsened": 4,
+      "improved": 5
+    },
+    "hit@10": {
+      "unchanged": 164,
+      "improved": 2
+    }
+  },
+  "runtime": {
+    "device": "mps:0",
+    "batch_size": 4,
+    "search_seconds": 474.363,
+    "queries_per_second": 0.3499430194087131,
+    "note": "Warm batched throughput including reranking; excludes load/warm-up/output I/O. Not p95 latency."
+  },
+  "reranker": {
+    "enabled": true,
+    "model": {
+      "kind": "hub",
+      "repo_id": "BAAI/bge-reranker-v2-m3",
+      "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+      "fingerprint": "43952870a197bd18106926653f65f14b3d34a436590606c6ac5029126ccc90e5"
+    },
+    "config": {
+      "schema_version": 1,
+      "repo_id": "BAAI/bge-reranker-v2-m3",
+      "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+      "document_text": "question_answer",
+      "max_length": 512,
+      "batch_size": 8,
+      "dtype": "float32"
+    },
+    "batch_size": 8,
+    "device": "mps",
+    "score_type": "raw_logit",
+    "calibrated": false
+  },
+  "smoke_semantics": {
+    "hits_at_3": 5,
+    "queries": 6,
+    "misses": [
+      {
+        "backend": "bm25",
+        "query": "I forgot the password to my bank account.",
+        "expected_intent": "passcode_forgotten"
+      }
+    ]
+  },
+  "pending": [
+    "Real classifier prediction ablations; no suitable prediction artifact in the repo.",
+    "Reviewed core FAQs for the other 70 intents and human answerability assessment.",
+    "Calibrated hand-off using the separate 50-intent BANKING77-OOS setup.",
+    "Frozen-configuration official-test evaluation and Explorer runtime measurement."
+  ],
+  "artifacts": {
+    "evaluation": "artifacts/retrieval/evaluations/qwen-bge-dev-covered",
+    "smoke": "artifacts/retrieval/smoke-stage2-complete",
+    "comparison": "artifacts/retrieval/comparisons/stage2-covered-dev"
+  },
+  "reference_environment": "results/retrieval/2026-12-02/requirements-macos.txt"
+}

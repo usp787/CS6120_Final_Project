@@ -3,7 +3,7 @@
 CS6120 Natural Language Processing · Final Project
 Team: Jiarui Zha, Sijing Zhang, Xueyan Zhang, Wenjie Liu
 
-> **Draft · updated 12/02.** Written from our project proposal, with these changes:
+> **Draft · updated 12/03.** Written from our project proposal, with these changes:
 >
 > - **Grounded reply generation is now a required part of the pipeline**, not an optional extension (professor's feedback, 11/29). Every reply cites the FAQ entries it used, and the demo links each citation to that entry so readers can check the grounding.
 > - **The FAQ knowledge base is scaled up** with a public banking support dataset, so dense retrieval and reranking have real distractors to filter out. A second public dataset tests the hand-off to a human agent (professor's feedback, 11/29).
@@ -27,7 +27,7 @@ Support teams answer the same kinds of questions over and over, so fast, accurat
 | Dataset | Contents | Use |
 |---|---|---|
 | [BANKING77](https://huggingface.co/datasets/PolyAI/banking77) (PolyAI) | 13,083 customer queries labeled with 77 banking intents: 10,003 train, 3,080 test | Train and test the intent classifiers; test queries for retrieval and replies |
-| FAQ entries (ours) | Banking questions and answers written by hand, several for each of the 77 intents | The core of the FAQ knowledge base |
+| FAQ entries (ours, planned) | Reviewed banking questions and answers for all 77 intents; not yet in the repo | Complete the core FAQ coverage |
 | [Bitext Retail Banking](https://huggingface.co/datasets/bitext/Bitext-retail-banking-llm-chatbot-training-dataset) | 25,545 synthetic question–answer pairs over 26 intents in 9 categories (accounts, ATM, cards, loans, transfers and more), English | Scales up the FAQ knowledge base with close distractors; a second query set for the classifiers |
 | [BANKING77-OOS](https://github.com/jianguoz/Few-Shot-Intent-Detection) (Zhang et al., 2022) | BANKING77 split into 50 in-scope intents and 27 held-out intents, plus general out-of-scope queries taken from CLINC150 | Tests the hand-off to a human agent |
 
@@ -37,7 +37,7 @@ The intents cover common banking issues such as declined card payments, cash wit
 
 About 22,000 entries, searched as one index. Each entry has a stable id, a question, an answer, its source (ours, or a Bitext row) and the BANKING77 intent(s) it answers. The id is what replies cite and what the demo links to.
 
-- **Our entries** cover all 77 intents.
+- **Our planned entries** should cover all 77 intents. They are not yet in the repo; the current Bitext-only snapshot covers 7.
 - **Bitext entries** are tagged with a BANKING77 intent where one clearly matches. 7 of Bitext's 26 intents do, for example `activate_card` → `activate_my_card`, `recover_swallowed_card` → `card_swallowed` and `close_account` → `terminate_account`; [intent_map.csv](data/bitext_banking/intent_map.csv) gives every decision with its reason (a draft for the team to review). The other 19, such as loans, mortgages and the branch finder, stay untagged and serve only as distractors.
 - **Relevance, for evaluation:** an entry is relevant to a query when it is tagged with the query's BANKING77 intent.
 - **Bitext is generated text.** Each intent has about 1,000 rephrasings of one request, including versions with typos (tag `Z`) and offensive language (tag `W`), and the answers are long step-by-step guides with placeholders such as `{{Customer Support Phone Number}}`. We fill the placeholders with fixed values for a fictional bank (Example Bank, 1-800-555-0100, bank.example.com), so replies never show them, and leave out the 3,729 rows written with offensive language, which keeps 21,816.
@@ -192,7 +192,7 @@ The choice was made on the dev set, by a rule fixed before the run: switch from 
 - **Run to run, v1 repeats within a point.** It cites the gold entry in 92.5% of test items (92.9% in the first run) and hands off 73.6% in both runs.
 - **Some Bitext answers name a card brand from the question.** For example, the answer to "my amex ws stolen" says to call American Express customer service, and v1 repeated that. The FAQ builder should drop or reword such entries.
 
-## Status (12/02)
+## Status (12/03)
 
 Setup on Explorer is done, and the data and the generation step have started.
 
@@ -205,7 +205,8 @@ Setup on Explorer is done, and the data and the generation step have started.
 - [x] TF-IDF + Logistic Regression on BANKING77 (test accuracy 0.8899, macro-F1 0.8903; [metrics](results/intent_baseline/metrics.json) and [confusion matrix](results/intent_baseline/confusion_matrix.csv))
 - [ ] DistilBERT fine-tuning
 - [x] Unfiltered BM25, MiniLM and Qwen retrieval: data preparation, persistent indexes, query CLI and dev evaluation (12/02; see below)
-- [ ] Retrieval reranking, classifier intent filtering and calibrated hand-off
+- [x] BGE reranking and optional predicted-intent filtering interface; paired covered-dev reranking experiment (12/03; see below)
+- [ ] Filtered experiments with real, leakage-free classifier predictions; complete FAQ coverage and calibrated hand-off
 - [x] Grounded reply generation, first version: JSON output with checked citations, hand-off, and a smoke test that passes on an H200
 - [x] Sentence-by-sentence citations: in the smoke test, every sentence that states a fact cites its entry
 - [x] Generation test set (840 items) and first batch evaluation (11/30)
@@ -362,6 +363,45 @@ TASK=eval BACKEND=qwen sbatch slurm/retrieval.slurm
 
 BM25 can be built/evaluated with the same Python commands on CPU; no GPU is needed. The SLURM script has build/eval
 modes and uses local model folders from `fetch_models.py`. These jobs do not start or modify the LLM server.
+
+## Retrieval stage 2 (12/03)
+
+The existing indexes now support **BGE reranking** and **optional classifier-prediction filtering**. No classifier
+or LLM code changed. Filtering restricts eligible rows before top-k retrieval; reranking scores the resulting 50
+query/FAQ pairs and selects the top 3. Original scores, initial/final ranks and frozen FAQ IDs are preserved.
+
+The [stage 2 guide](docs/retrieval-stage2.md) covers new files, commands, fallback behavior, the classifier prediction
+file format, evaluation controls and Explorer jobs. Existing unfiltered calls still work; add `--rerank` to
+`scripts/search_faq.py` or `scripts/eval_retrieval.py` to enable BGE. Reranking is optional at runtime, so its added
+latency and the observed quality tradeoff can be compared explicitly.
+
+We reranked all **166 covered dev queries**, each searched against all **21,816 FAQs**, with no intent filter.
+The following comparison uses the same query IDs and candidate depth. The Qwen before/after figures also match
+the paired initial/final measurements from the same BGE run:
+
+| Method | Hit@1 | Hit@3 | MRR@10 |
+|---|---|---|---|
+| BM25 | 50.60% | 56.02% | 0.5467 |
+| MiniLM | 83.13% | 88.55% | 0.8594 |
+| Qwen | 87.35% | 92.17% | 0.8990 |
+| Qwen + BGE | 89.76% | 92.77% | 0.9155 |
+
+This is a small improvement on seven intents, not evidence of full 77-intent support. At rank 1, 10 queries improve
+and 6 worsen; at rank 3, 5 improve and 4 worsen. Recall@3 decreases slightly (0.003233 → 0.003218), while Hit@50
+stays 95.78%, as expected when the candidate set is unchanged. The BGE run took 474.4 seconds of warm batched
+search/reranking on this Mac (float32, question + answer, 512-token pair limit); this is not interactive p95 latency.
+
+The [validation report](results/retrieval/2026-12-03/validation.json), [comparison](results/retrieval/2026-12-03/comparison.csv)
+and [paired changes](results/retrieval/2026-12-03/paired_changes.json) preserve the measurements. **27 unit tests pass.**
+Real-model smoke checks exercised all three backends with BGE: 12 structural/routing cases passed. Of the six
+unfiltered example queries, five have a label-matched top-3; BM25 + BGE misses the password example. That miss is
+retained in [the smoke report](results/retrieval/2026-12-03/smoke.json), not counted as a successful semantic match.
+
+Real predicted-filter ablations are **pending classifier outputs**. The loader checks query IDs/text, label names
+and training/evaluation split hashes. The current baseline was trained on the full original training set, including
+these dev queries, so it must not be used for this dev comparison without retraining on the prepared training split.
+Manual prediction fixtures and oracle filters validate routing only. BGE scores are not calibrated hand-off
+probabilities. The official test set and Explorer runtime have not been evaluated in this stage.
 
 ## Running on Explorer
 

@@ -1,0 +1,745 @@
+{
+  "intent_input": "Manually supplied fixtures, not classifier measurements",
+  "reranker": {
+    "enabled": true,
+    "model": {
+      "kind": "hub",
+      "repo_id": "BAAI/bge-reranker-v2-m3",
+      "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+      "fingerprint": "43952870a197bd18106926653f65f14b3d34a436590606c6ac5029126ccc90e5"
+    },
+    "config": {
+      "schema_version": 1,
+      "repo_id": "BAAI/bge-reranker-v2-m3",
+      "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+      "document_text": "question_answer",
+      "max_length": 512,
+      "batch_size": 8,
+      "dtype": "float32"
+    },
+    "batch_size": 8,
+    "device": "mps",
+    "score_type": "raw_logit",
+    "calibrated": false
+  },
+  "cases": [
+    {
+      "backend": "bm25",
+      "case": "unfiltered",
+      "query": "The ATM kept my card. How can I get it back?",
+      "expected_intent": "card_swallowed",
+      "label_hit_at_3": true,
+      "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+      "filter_info": {
+        "mode": "none",
+        "eligible_count": 21816
+      },
+      "timings_ms": {
+        "encode": 0.001,
+        "search": 16.301,
+        "rerank": 3182.698,
+        "total": 3199.067
+      },
+      "entries": [
+        {
+          "id": "bitext-23985",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 17.641988877615052,
+          "reranker_score": 6.444922924041748,
+          "initial_rank": 1,
+          "final_rank": 1
+        },
+        {
+          "id": "bitext-24033",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 12.197709778394863,
+          "reranker_score": 6.175019264221191,
+          "initial_rank": 48,
+          "final_rank": 2
+        },
+        {
+          "id": "bitext-24446",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 13.319747186531165,
+          "reranker_score": 6.148593425750732,
+          "initial_rank": 24,
+          "final_rank": 3
+        }
+      ]
+    },
+    {
+      "backend": "bm25",
+      "case": "unfiltered",
+      "query": "I forgot the password to my bank account.",
+      "expected_intent": "passcode_forgotten",
+      "label_hit_at_3": false,
+      "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+      "filter_info": {
+        "mode": "none",
+        "eligible_count": 21816
+      },
+      "timings_ms": {
+        "encode": 0.001,
+        "search": 11.693,
+        "rerank": 2876.283,
+        "total": 2888.017
+      },
+      "entries": [
+        {
+          "id": "bitext-14549",
+          "intents": [],
+          "retrieval_score": 12.386785117151252,
+          "reranker_score": -2.4684066772460938,
+          "initial_rank": 4,
+          "final_rank": 1
+        },
+        {
+          "id": "bitext-14575",
+          "intents": [],
+          "retrieval_score": 12.860315938043435,
+          "reranker_score": -2.6300296783447266,
+          "initial_rank": 2,
+          "final_rank": 2
+        },
+        {
+          "id": "bitext-14010",
+          "intents": [],
+          "retrieval_score": 11.595688437608512,
+          "reranker_score": -2.7109079360961914,
+          "initial_rank": 26,
+          "final_rank": 3
+        }
+      ]
+    },
+    {
+      "backend": "bm25",
+      "case": "manual_filter",
+      "query": "The ATM kept my card. How can I get it back?",
+      "expected_intent": null,
+      "label_hit_at_3": null,
+      "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+      "filter_info": {
+        "mode": "predicted",
+        "top_k": 1,
+        "min_confidence": 0.0,
+        "fallback": "unfiltered",
+        "include_untagged": false,
+        "oracle_is_diagnostic": false,
+        "applied": true,
+        "predictions": [
+          {
+            "intent": "card_swallowed",
+            "probability": 0.9
+          }
+        ],
+        "selected_intents": [
+          "card_swallowed"
+        ],
+        "top1_confidence": 0.9,
+        "matching_count": 994,
+        "eligible_count": 994,
+        "fallback_used": null,
+        "fallback_reason": null
+      },
+      "timings_ms": {
+        "encode": 0.036,
+        "search": 16.421,
+        "rerank": 2892.883,
+        "total": 2909.385
+      },
+      "entries": [
+        {
+          "id": "bitext-23985",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 17.641988877615052,
+          "reranker_score": 6.444922924041748,
+          "initial_rank": 1,
+          "final_rank": 1
+        },
+        {
+          "id": "bitext-24033",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 12.197709778394863,
+          "reranker_score": 6.175019264221191,
+          "initial_rank": 48,
+          "final_rank": 2
+        },
+        {
+          "id": "bitext-24446",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 13.319747186531165,
+          "reranker_score": 6.148593425750732,
+          "initial_rank": 24,
+          "final_rank": 3
+        }
+      ]
+    },
+    {
+      "backend": "bm25",
+      "case": "fallback",
+      "query": "The ATM kept my card. How can I get it back?",
+      "expected_intent": null,
+      "label_hit_at_3": null,
+      "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+      "filter_info": {
+        "mode": "predicted",
+        "top_k": 1,
+        "min_confidence": 0.0,
+        "fallback": "unfiltered",
+        "include_untagged": false,
+        "oracle_is_diagnostic": false,
+        "applied": false,
+        "predictions": [
+          {
+            "intent": "card_arrival",
+            "probability": 0.9
+          }
+        ],
+        "selected_intents": [
+          "card_arrival"
+        ],
+        "top1_confidence": 0.9,
+        "matching_count": 0,
+        "eligible_count": 21816,
+        "fallback_used": "unfiltered",
+        "fallback_reason": "no_matching_faqs"
+      },
+      "timings_ms": {
+        "encode": 0.006,
+        "search": 16.487,
+        "rerank": 2885.108,
+        "total": 2901.643
+      },
+      "entries": [
+        {
+          "id": "bitext-23985",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 17.641988877615052,
+          "reranker_score": 6.444922924041748,
+          "initial_rank": 1,
+          "final_rank": 1
+        },
+        {
+          "id": "bitext-24033",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 12.197709778394863,
+          "reranker_score": 6.175019264221191,
+          "initial_rank": 48,
+          "final_rank": 2
+        },
+        {
+          "id": "bitext-24446",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 13.319747186531165,
+          "reranker_score": 6.148593425750732,
+          "initial_rank": 24,
+          "final_rank": 3
+        }
+      ]
+    },
+    {
+      "backend": "minilm",
+      "case": "unfiltered",
+      "query": "The ATM kept my card. How can I get it back?",
+      "expected_intent": "card_swallowed",
+      "label_hit_at_3": true,
+      "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+      "filter_info": {
+        "mode": "none",
+        "eligible_count": 21816
+      },
+      "timings_ms": {
+        "encode": 297.9,
+        "search": 3.709,
+        "rerank": 2917.077,
+        "total": 3218.76
+      },
+      "entries": [
+        {
+          "id": "bitext-23985",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.8167439103126526,
+          "reranker_score": 6.444922924041748,
+          "initial_rank": 41,
+          "final_rank": 1
+        },
+        {
+          "id": "bitext-24082",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.8527477979660034,
+          "reranker_score": 6.097545623779297,
+          "initial_rank": 6,
+          "final_rank": 2
+        },
+        {
+          "id": "bitext-24001",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.845203161239624,
+          "reranker_score": 6.030913352966309,
+          "initial_rank": 16,
+          "final_rank": 3
+        }
+      ]
+    },
+    {
+      "backend": "minilm",
+      "case": "unfiltered",
+      "query": "I forgot the password to my bank account.",
+      "expected_intent": "passcode_forgotten",
+      "label_hit_at_3": true,
+      "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+      "filter_info": {
+        "mode": "none",
+        "eligible_count": 21816
+      },
+      "timings_ms": {
+        "encode": 37.49,
+        "search": 0.573,
+        "rerank": 2686.9,
+        "total": 2725.013
+      },
+      "entries": [
+        {
+          "id": "bitext-21375",
+          "intents": [
+            "passcode_forgotten"
+          ],
+          "retrieval_score": 0.6375867128372192,
+          "reranker_score": 4.8607869148254395,
+          "initial_rank": 14,
+          "final_rank": 1
+        },
+        {
+          "id": "bitext-21274",
+          "intents": [
+            "passcode_forgotten"
+          ],
+          "retrieval_score": 0.6352322101593018,
+          "reranker_score": 4.775256156921387,
+          "initial_rank": 19,
+          "final_rank": 2
+        },
+        {
+          "id": "bitext-21650",
+          "intents": [
+            "passcode_forgotten"
+          ],
+          "retrieval_score": 0.6396759152412415,
+          "reranker_score": 4.650609970092773,
+          "initial_rank": 9,
+          "final_rank": 3
+        }
+      ]
+    },
+    {
+      "backend": "minilm",
+      "case": "manual_filter",
+      "query": "The ATM kept my card. How can I get it back?",
+      "expected_intent": null,
+      "label_hit_at_3": null,
+      "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+      "filter_info": {
+        "mode": "predicted",
+        "top_k": 1,
+        "min_confidence": 0.0,
+        "fallback": "unfiltered",
+        "include_untagged": false,
+        "oracle_is_diagnostic": false,
+        "applied": true,
+        "predictions": [
+          {
+            "intent": "card_swallowed",
+            "probability": 0.9
+          }
+        ],
+        "selected_intents": [
+          "card_swallowed"
+        ],
+        "top1_confidence": 0.9,
+        "matching_count": 994,
+        "eligible_count": 994,
+        "fallback_used": null,
+        "fallback_reason": null
+      },
+      "timings_ms": {
+        "encode": 5.812,
+        "search": 2.414,
+        "rerank": 2736.501,
+        "total": 2744.782
+      },
+      "entries": [
+        {
+          "id": "bitext-23985",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.8167438507080078,
+          "reranker_score": 6.444922924041748,
+          "initial_rank": 41,
+          "final_rank": 1
+        },
+        {
+          "id": "bitext-24082",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.8527477383613586,
+          "reranker_score": 6.097545623779297,
+          "initial_rank": 6,
+          "final_rank": 2
+        },
+        {
+          "id": "bitext-24001",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.845203161239624,
+          "reranker_score": 6.030913352966309,
+          "initial_rank": 16,
+          "final_rank": 3
+        }
+      ]
+    },
+    {
+      "backend": "minilm",
+      "case": "fallback",
+      "query": "The ATM kept my card. How can I get it back?",
+      "expected_intent": null,
+      "label_hit_at_3": null,
+      "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+      "filter_info": {
+        "mode": "predicted",
+        "top_k": 1,
+        "min_confidence": 0.0,
+        "fallback": "unfiltered",
+        "include_untagged": false,
+        "oracle_is_diagnostic": false,
+        "applied": false,
+        "predictions": [
+          {
+            "intent": "card_arrival",
+            "probability": 0.9
+          }
+        ],
+        "selected_intents": [
+          "card_arrival"
+        ],
+        "top1_confidence": 0.9,
+        "matching_count": 0,
+        "eligible_count": 21816,
+        "fallback_used": "unfiltered",
+        "fallback_reason": "no_matching_faqs"
+      },
+      "timings_ms": {
+        "encode": 4.112,
+        "search": 1.632,
+        "rerank": 2716.809,
+        "total": 2722.596
+      },
+      "entries": [
+        {
+          "id": "bitext-23985",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.8167439103126526,
+          "reranker_score": 6.444922924041748,
+          "initial_rank": 41,
+          "final_rank": 1
+        },
+        {
+          "id": "bitext-24082",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.8527477979660034,
+          "reranker_score": 6.097545623779297,
+          "initial_rank": 6,
+          "final_rank": 2
+        },
+        {
+          "id": "bitext-24001",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.845203161239624,
+          "reranker_score": 6.030913352966309,
+          "initial_rank": 16,
+          "final_rank": 3
+        }
+      ]
+    },
+    {
+      "backend": "qwen",
+      "case": "unfiltered",
+      "query": "The ATM kept my card. How can I get it back?",
+      "expected_intent": "card_swallowed",
+      "label_hit_at_3": true,
+      "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+      "filter_info": {
+        "mode": "none",
+        "eligible_count": 21816
+      },
+      "timings_ms": {
+        "encode": 178.587,
+        "search": 17.345,
+        "rerank": 3202.313,
+        "total": 3398.302
+      },
+      "entries": [
+        {
+          "id": "bitext-23985",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.8045438528060913,
+          "reranker_score": 6.444922924041748,
+          "initial_rank": 16,
+          "final_rank": 1
+        },
+        {
+          "id": "bitext-24033",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.7888296842575073,
+          "reranker_score": 6.17501974105835,
+          "initial_rank": 34,
+          "final_rank": 2
+        },
+        {
+          "id": "bitext-24082",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.8280676007270813,
+          "reranker_score": 6.097545623779297,
+          "initial_rank": 1,
+          "final_rank": 3
+        }
+      ]
+    },
+    {
+      "backend": "qwen",
+      "case": "unfiltered",
+      "query": "I forgot the password to my bank account.",
+      "expected_intent": "passcode_forgotten",
+      "label_hit_at_3": true,
+      "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+      "filter_info": {
+        "mode": "none",
+        "eligible_count": 21816
+      },
+      "timings_ms": {
+        "encode": 67.271,
+        "search": 1.047,
+        "rerank": 2603.394,
+        "total": 2671.764
+      },
+      "entries": [
+        {
+          "id": "bitext-20894",
+          "intents": [
+            "passcode_forgotten"
+          ],
+          "retrieval_score": 0.649709165096283,
+          "reranker_score": 4.67142391204834,
+          "initial_rank": 18,
+          "final_rank": 1
+        },
+        {
+          "id": "bitext-21242",
+          "intents": [
+            "passcode_forgotten"
+          ],
+          "retrieval_score": 0.6453450918197632,
+          "reranker_score": 4.498880386352539,
+          "initial_rank": 35,
+          "final_rank": 2
+        },
+        {
+          "id": "bitext-21515",
+          "intents": [
+            "passcode_forgotten"
+          ],
+          "retrieval_score": 0.6476460695266724,
+          "reranker_score": 4.434241771697998,
+          "initial_rank": 29,
+          "final_rank": 3
+        }
+      ]
+    },
+    {
+      "backend": "qwen",
+      "case": "manual_filter",
+      "query": "The ATM kept my card. How can I get it back?",
+      "expected_intent": null,
+      "label_hit_at_3": null,
+      "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+      "filter_info": {
+        "mode": "predicted",
+        "top_k": 1,
+        "min_confidence": 0.0,
+        "fallback": "unfiltered",
+        "include_untagged": false,
+        "oracle_is_diagnostic": false,
+        "applied": true,
+        "predictions": [
+          {
+            "intent": "card_swallowed",
+            "probability": 0.9
+          }
+        ],
+        "selected_intents": [
+          "card_swallowed"
+        ],
+        "top1_confidence": 0.9,
+        "matching_count": 994,
+        "eligible_count": 994,
+        "fallback_used": null,
+        "fallback_reason": null
+      },
+      "timings_ms": {
+        "encode": 32.322,
+        "search": 3.296,
+        "rerank": 2965.994,
+        "total": 3001.678
+      },
+      "entries": [
+        {
+          "id": "bitext-23985",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.8045439720153809,
+          "reranker_score": 6.444922924041748,
+          "initial_rank": 16,
+          "final_rank": 1
+        },
+        {
+          "id": "bitext-24033",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.7888296842575073,
+          "reranker_score": 6.17501974105835,
+          "initial_rank": 34,
+          "final_rank": 2
+        },
+        {
+          "id": "bitext-24082",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.8280676603317261,
+          "reranker_score": 6.097545623779297,
+          "initial_rank": 1,
+          "final_rank": 3
+        }
+      ]
+    },
+    {
+      "backend": "qwen",
+      "case": "fallback",
+      "query": "The ATM kept my card. How can I get it back?",
+      "expected_intent": null,
+      "label_hit_at_3": null,
+      "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+      "filter_info": {
+        "mode": "predicted",
+        "top_k": 1,
+        "min_confidence": 0.0,
+        "fallback": "unfiltered",
+        "include_untagged": false,
+        "oracle_is_diagnostic": false,
+        "applied": false,
+        "predictions": [
+          {
+            "intent": "card_arrival",
+            "probability": 0.9
+          }
+        ],
+        "selected_intents": [
+          "card_arrival"
+        ],
+        "top1_confidence": 0.9,
+        "matching_count": 0,
+        "eligible_count": 21816,
+        "fallback_used": "unfiltered",
+        "fallback_reason": "no_matching_faqs"
+      },
+      "timings_ms": {
+        "encode": 39.881,
+        "search": 11.896,
+        "rerank": 2776.599,
+        "total": 2828.42
+      },
+      "entries": [
+        {
+          "id": "bitext-23985",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.8045438528060913,
+          "reranker_score": 6.444922924041748,
+          "initial_rank": 16,
+          "final_rank": 1
+        },
+        {
+          "id": "bitext-24033",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.7888296842575073,
+          "reranker_score": 6.17501974105835,
+          "initial_rank": 34,
+          "final_rank": 2
+        },
+        {
+          "id": "bitext-24082",
+          "intents": [
+            "card_swallowed"
+          ],
+          "retrieval_score": 0.8280676007270813,
+          "reranker_score": 6.097545623779297,
+          "initial_rank": 1,
+          "final_rank": 3
+        }
+      ]
+    }
+  ],
+  "unfiltered_label_hits_at_3": 5,
+  "unfiltered_queries": 6,
+  "semantic_misses": [
+    {
+      "backend": "bm25",
+      "query": "I forgot the password to my bank account.",
+      "expected_intent": "passcode_forgotten"
+    }
+  ],
+  "macos_faiss_isolation_checked": true
+}

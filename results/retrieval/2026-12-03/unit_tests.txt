@@ -1,0 +1,55 @@
+test_duplicate_groups_and_test_overlap_do_not_leak (test_retrieval.DataAndMetricTests.test_duplicate_groups_and_test_overlap_do_not_leak) ... ok
+test_encoder_uses_query_prompt_only_on_queries (test_retrieval.DataAndMetricTests.test_encoder_uses_query_prompt_only_on_queries) ... ok
+test_faiss_scores_match_cosine_and_do_not_return_padding_ids (test_retrieval.DataAndMetricTests.test_faiss_scores_match_cosine_and_do_not_return_padding_ids) ... ok
+test_faq_validation_and_coverage (test_retrieval.DataAndMetricTests.test_faq_validation_and_coverage) ... ok
+test_model_fingerprint_detects_weight_changes (test_retrieval.DataAndMetricTests.test_model_fingerprint_detects_weight_changes) ... ok
+test_mps_weights_are_loaded_on_cpu_before_device_transfer (test_retrieval.DataAndMetricTests.test_mps_weights_are_loaded_on_cpu_before_device_transfer) ... ok
+test_multiple_positive_metrics_and_uncovered_denominators (test_retrieval.DataAndMetricTests.test_multiple_positive_metrics_and_uncovered_denominators) ... ok
+test_bm25_saved_index_ranking_and_citation_snapshot (test_retrieval.RetrievalTests.test_bm25_saved_index_ranking_and_citation_snapshot) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_existing_artifact_is_not_overwritten (test_retrieval.RetrievalTests.test_existing_artifact_is_not_overwritten) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_modified_snapshot_rejected (test_retrieval.RetrievalTests.test_modified_snapshot_rejected) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_reordered_ids_rejected_even_with_updated_checksum (test_retrieval.RetrievalTests.test_reordered_ids_rejected_even_with_updated_checksum) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_small_corpus_and_invalid_queries (test_retrieval.RetrievalTests.test_small_corpus_and_invalid_queries) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_untagged_distractor_is_still_searchable (test_retrieval.RetrievalTests.test_untagged_distractor_is_still_searchable) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_bad_reranker_output_is_an_error_not_a_handoff (test_retrieval_stage2.PipelineTests.test_bad_reranker_output_is_an_error_not_a_handoff) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_batch_predictions_stay_aligned_and_top_k_is_a_union (test_retrieval_stage2.PipelineTests.test_batch_predictions_stay_aligned_and_top_k_is_a_union) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_comparison_rejects_mixed_populations_unless_explicitly_covered_only (test_retrieval_stage2.PipelineTests.test_comparison_rejects_mixed_populations_unless_explicitly_covered_only) ... Building bm25: 5 FAQ entries, text=question
+Evaluated 3/3 queries (0.0s search/rerank)
+Evaluated 2/2 queries (0.0s search/rerank)
+ok
+test_evaluation_pairs_initial_and_final_metrics_and_marks_scope (test_retrieval_stage2.PipelineTests.test_evaluation_pairs_initial_and_final_metrics_and_marks_scope) ... Building bm25: 5 FAQ entries, text=question
+Evaluated 2/2 queries (0.0s search/rerank)
+ok
+test_exact_bm25_prefilter_can_find_hit_outside_global_top_k (test_retrieval_stage2.PipelineTests.test_exact_bm25_prefilter_can_find_hit_outside_global_top_k) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_low_confidence_falls_back_to_full_corpus_including_untagged (test_retrieval_stage2.PipelineTests.test_low_confidence_falls_back_to_full_corpus_including_untagged) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_no_matching_faqs_can_handoff_without_scoring_candidates (test_retrieval_stage2.PipelineTests.test_no_matching_faqs_can_handoff_without_scoring_candidates) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_predicted_eval_uses_supplied_predictions_and_oracle_is_separate (test_retrieval_stage2.PipelineTests.test_predicted_eval_uses_supplied_predictions_and_oracle_is_separate) ... Building bm25: 5 FAQ entries, text=question
+Evaluated 2/2 queries (0.0s search/rerank)
+Evaluated 2/2 queries (0.0s search/rerank)
+ok
+test_prediction_file_can_disagree_with_gold_without_being_replaced (test_retrieval_stage2.PipelineTests.test_prediction_file_can_disagree_with_gold_without_being_replaced) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_prediction_file_rejects_misalignment_leakage_metadata_and_bad_taxonomy (test_retrieval_stage2.PipelineTests.test_prediction_file_rejects_misalignment_leakage_metadata_and_bad_taxonomy) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_predictions_cannot_be_silently_missing_or_ignored (test_retrieval_stage2.PipelineTests.test_predictions_cannot_be_silently_missing_or_ignored) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_rerank_before_top_k_preserves_scores_answers_and_stable_ties (test_retrieval_stage2.PipelineTests.test_rerank_before_top_k_preserves_scores_answers_and_stable_ties) ... Building bm25: 5 FAQ entries, text=question
+ok
+test_exact_dense_prefilter_and_empty_or_invalid_subsets (test_retrieval_stage2.Stage2InvariantTests.test_exact_dense_prefilter_and_empty_or_invalid_subsets) ... ok
+test_probability_validation (test_retrieval_stage2.Stage2InvariantTests.test_probability_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 0.889s
+
+OK

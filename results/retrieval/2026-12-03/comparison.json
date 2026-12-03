@@ -1,0 +1,142 @@
+{
+  "comparison_scope": "covered",
+  "configuration": {
+    "kb_version": "f7630d5bdce1413db819f175e66812f58fb28194b6f3ef54ce6ab9fea6cb932f",
+    "split": "dev",
+    "query_file_sha256": "1ec6a7b899beb674eadc410cc6643e0baa325ddd111d9c1b2b999af5b92f55e2",
+    "data_manifest_sha256": "0f5d29a6707121db82d46b7e71ba5aa3d74b9b12cb03e3eac616f54f4ad108ca",
+    "candidate_k": 50,
+    "selected_query_ids_sha256": "7e775717c6b4e1a0410f7977cf9447130727e2362467a28c023a06646979bd5f"
+  },
+  "runs": [
+    {
+      "run": "bm25-dev-final",
+      "backend": "bm25",
+      "filter_mode": "none",
+      "rerank": false,
+      "oracle_is_diagnostic": false,
+      "metrics": {
+        "queries": 166,
+        "queries_with_relevant_faq": 166,
+        "queries_without_relevant_faq": 0,
+        "coverage": 1.0,
+        "all_queries": {
+          "hit@1": 0.5060240963855421,
+          "hit@3": 0.5602409638554217,
+          "hit@10": 0.6506024096385542,
+          "hit@50": 0.7771084337349398,
+          "mrr@10": 0.5466843564735131
+        },
+        "covered_queries": {
+          "hit@1": 0.5060240963855421,
+          "recall@1": 0.0005729355438034861,
+          "hit@3": 0.5602409638554217,
+          "recall@3": 0.0016992188937263047,
+          "hit@10": 0.6506024096385542,
+          "recall@10": 0.005295417251464357,
+          "hit@50": 0.7771084337349398,
+          "recall@50": 0.025683111210201316,
+          "mrr@10": 0.5466843564735131
+        }
+      },
+      "source_manifest_sha256": "1adb4b401eadcd8cc97093a378703a4a802ea17dff9344e1fda04153bb185222"
+    },
+    {
+      "run": "minilm-dev",
+      "backend": "minilm",
+      "filter_mode": "none",
+      "rerank": false,
+      "oracle_is_diagnostic": false,
+      "metrics": {
+        "queries": 166,
+        "queries_with_relevant_faq": 166,
+        "queries_without_relevant_faq": 0,
+        "coverage": 1.0,
+        "all_queries": {
+          "hit@1": 0.8313253012048193,
+          "hit@3": 0.8855421686746988,
+          "hit@10": 0.9036144578313253,
+          "hit@50": 0.9698795180722891,
+          "mrr@10": 0.8593947217441193
+        },
+        "covered_queries": {
+          "hit@1": 0.8313253012048193,
+          "recall@1": 0.0010008501760106602,
+          "hit@3": 0.8855421686746988,
+          "recall@3": 0.003104941373678062,
+          "hit@10": 0.9036144578313253,
+          "recall@10": 0.010236690683450499,
+          "hit@50": 0.9698795180722891,
+          "recall@50": 0.050527774138974316,
+          "mrr@10": 0.8593947217441193
+        }
+      },
+      "source_manifest_sha256": "873f4e3ea89ef8b2c8c6b649fb697c97c90b63465a653a1b247006dfcc4c7ce5"
+    },
+    {
+      "run": "qwen-dev",
+      "backend": "qwen",
+      "filter_mode": "none",
+      "rerank": false,
+      "oracle_is_diagnostic": false,
+      "metrics": {
+        "queries": 166,
+        "queries_with_relevant_faq": 166,
+        "queries_without_relevant_faq": 0,
+        "coverage": 1.0,
+        "all_queries": {
+          "hit@1": 0.8734939759036144,
+          "hit@3": 0.9216867469879518,
+          "hit@10": 0.9397590361445783,
+          "hit@50": 0.9578313253012049,
+          "mrr@10": 0.8989959839357429
+        },
+        "covered_queries": {
+          "hit@1": 0.8734939759036144,
+          "recall@1": 0.0010523126938665882,
+          "hit@3": 0.9216867469879518,
+          "recall@3": 0.0032331717596301894,
+          "hit@10": 0.9397590361445783,
+          "recall@10": 0.010605995691226645,
+          "hit@50": 0.9578313253012049,
+          "recall@50": 0.05199996098705811,
+          "mrr@10": 0.8989959839357429
+        }
+      },
+      "source_manifest_sha256": "b82ad2a4f43daa3334d26bdd293cec5b03f948d761b8e84c03544a6eb47bbef1"
+    },
+    {
+      "run": "qwen-bge-dev-covered",
+      "backend": "qwen",
+      "filter_mode": "none",
+      "rerank": true,
+      "oracle_is_diagnostic": false,
+      "metrics": {
+        "queries": 166,
+        "queries_with_relevant_faq": 166,
+        "queries_without_relevant_faq": 0,
+        "coverage": 1.0,
+        "all_queries": {
+          "hit@1": 0.8975903614457831,
+          "hit@3": 0.927710843373494,
+          "hit@10": 0.9518072289156626,
+          "hit@50": 0.9578313253012049,
+          "mrr@10": 0.9155287817938421
+        },
+        "covered_queries": {
+          "hit@1": 0.8975903614457831,
+          "recall@1": 0.0010785653493832576,
+          "hit@3": 0.927710843373494,
+          "recall@3": 0.003218064392731386,
+          "hit@10": 0.9518072289156626,
+          "recall@10": 0.010777545390233104,
+          "hit@50": 0.9578313253012049,
+          "recall@50": 0.05199996098705811,
+          "mrr@10": 0.9155287817938421
+        }
+      },
+      "source_manifest_sha256": "43b03a7f12bb350d9c1d11d4cdf6d86e52c9ebd4df17735565bb8d5b53d8792b"
+    }
+  ],
+  "note": "Intent-label relevance only. Oracle filtering is a diagnostic, not classifier performance."
+}

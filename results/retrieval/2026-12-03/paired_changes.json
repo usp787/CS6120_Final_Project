@@ -1,0 +1,166 @@
+{
+  "queries": 166,
+  "scope": "All covered dev queries, no filtering",
+  "changes": {
+    "hit@1": {
+      "unchanged": 150,
+      "improved": 10,
+      "worsened": 6
+    },
+    "hit@3": {
+      "unchanged": 157,
+      "worsened": 4,
+      "improved": 5
+    },
+    "hit@10": {
+      "unchanged": 164,
+      "improved": 2
+    }
+  },
+  "top1_changed_examples": [
+    {
+      "id": "banking77-train-01485",
+      "query": "My card is missing.  Please help.",
+      "intent": "lost_or_stolen_card",
+      "before_hit_at_1": 0.0,
+      "after_hit_at_1": 1.0,
+      "before_top_id": "bitext-05592",
+      "after_top_id": "bitext-04877"
+    },
+    {
+      "id": "banking77-train-01519",
+      "query": "Help Me!  I lost my card.  What should I do?",
+      "intent": "lost_or_stolen_card",
+      "before_hit_at_1": 0.0,
+      "after_hit_at_1": 1.0,
+      "before_top_id": "bitext-05592",
+      "after_top_id": "bitext-04130"
+    },
+    {
+      "id": "banking77-train-01521",
+      "query": "Who can I speak with regarding a lost card?",
+      "intent": "lost_or_stolen_card",
+      "before_hit_at_1": 0.0,
+      "after_hit_at_1": 1.0,
+      "before_top_id": "bitext-24169",
+      "after_top_id": "bitext-04220"
+    },
+    {
+      "id": "banking77-train-02084",
+      "query": "I just realized I made the wrong transaction yesterday. Would  you please make it correct?I need it by tomorrow Please.",
+      "intent": "cancel_transfer",
+      "before_hit_at_1": 1.0,
+      "after_hit_at_1": 0.0,
+      "before_top_id": "bitext-08025",
+      "after_top_id": "bitext-18701"
+    },
+    {
+      "id": "banking77-train-02110",
+      "query": "I used the wrong account.",
+      "intent": "cancel_transfer",
+      "before_hit_at_1": 0.0,
+      "after_hit_at_1": 1.0,
+      "before_top_id": "bitext-15363",
+      "after_top_id": "bitext-08626"
+    },
+    {
+      "id": "banking77-train-02169",
+      "query": "A payment I made is for a wrong amount can you help me correct the mistake.",
+      "intent": "cancel_transfer",
+      "before_hit_at_1": 0.0,
+      "after_hit_at_1": 1.0,
+      "before_top_id": "bitext-18047",
+      "after_top_id": "bitext-08391"
+    },
+    {
+      "id": "banking77-train-02185",
+      "query": "I goofed up and used the wrong account.  Please help.",
+      "intent": "cancel_transfer",
+      "before_hit_at_1": 0.0,
+      "after_hit_at_1": 1.0,
+      "before_top_id": "bitext-15363",
+      "after_top_id": "bitext-08626"
+    },
+    {
+      "id": "banking77-train-02198",
+      "query": "I made a transaction this morning but I need to revert it now.",
+      "intent": "cancel_transfer",
+      "before_hit_at_1": 0.0,
+      "after_hit_at_1": 1.0,
+      "before_top_id": "bitext-18273",
+      "after_top_id": "bitext-08773"
+    },
+    {
+      "id": "banking77-train-02211",
+      "query": "I want to revert this mornings transaction.",
+      "intent": "cancel_transfer",
+      "before_hit_at_1": 0.0,
+      "after_hit_at_1": 1.0,
+      "before_top_id": "bitext-14869",
+      "after_top_id": "bitext-08884"
+    },
+    {
+      "id": "banking77-train-04826",
+      "query": "I forgot my code",
+      "intent": "passcode_forgotten",
+      "before_hit_at_1": 1.0,
+      "after_hit_at_1": 0.0,
+      "before_top_id": "bitext-21333",
+      "after_top_id": "bitext-24700"
+    },
+    {
+      "id": "banking77-train-04841",
+      "query": "how to recover my passcode",
+      "intent": "passcode_forgotten",
+      "before_hit_at_1": 1.0,
+      "after_hit_at_1": 0.0,
+      "before_top_id": "bitext-21277",
+      "after_top_id": "bitext-24828"
+    },
+    {
+      "id": "banking77-train-04847",
+      "query": "passcode retrieval",
+      "intent": "passcode_forgotten",
+      "before_hit_at_1": 1.0,
+      "after_hit_at_1": 0.0,
+      "before_top_id": "bitext-21206",
+      "after_top_id": "bitext-25501"
+    },
+    {
+      "id": "banking77-train-04886",
+      "query": "I have forgotten my passcode",
+      "intent": "passcode_forgotten",
+      "before_hit_at_1": 1.0,
+      "after_hit_at_1": 0.0,
+      "before_top_id": "bitext-20871",
+      "after_top_id": "bitext-25230"
+    },
+    {
+      "id": "banking77-train-04897",
+      "query": "How do I reset my password?",
+      "intent": "passcode_forgotten",
+      "before_hit_at_1": 0.0,
+      "after_hit_at_1": 1.0,
+      "before_top_id": "bitext-24895",
+      "after_top_id": "bitext-20969"
+    },
+    {
+      "id": "banking77-train-04917",
+      "query": "I can't remember my app code, can you reset it?",
+      "intent": "passcode_forgotten",
+      "before_hit_at_1": 0.0,
+      "after_hit_at_1": 1.0,
+      "before_top_id": "bitext-15983",
+      "after_top_id": "bitext-20971"
+    },
+    {
+      "id": "banking77-train-08943",
+      "query": "Some cash I didn't get shows in my app",
+      "intent": "cash_withdrawal_not_recognised",
+      "before_hit_at_1": 1.0,
+      "after_hit_at_1": 0.0,
+      "before_top_id": "bitext-18321",
+      "after_top_id": "bitext-20851"
+    }
+  ]
+}
