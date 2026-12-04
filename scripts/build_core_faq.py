@@ -8,7 +8,7 @@ the self-hosted Qwen server for ENTRIES_PER_INTENT entries per intent, for the f
   retrieval isn't tuned on the queries it is scored on), and one fact sheet (POLICY) that every answer must follow, so
   fees, time frames and limits agree across intents. The fact sheet is fictional, like the bank.
 - Output is constrained to a JSON schema; an intent whose output fails the checks is retried with a new seed.
-- Entries get ids `core-<intent>-<n>`, source `core`, and the one intent they were written for. The team spot-checks
+- Entries get ids `core-<intent>-<n>` (the intent in lower case, letters, digits and _ only), source `core`, and the one intent they were written for. The team spot-checks
   them with review.csv.
 
     # on Explorer, as a batch job (starts Qwen, runs this, stops):
@@ -27,6 +27,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -151,7 +152,8 @@ def draft(client: gen.QwenClient, intent: str, examples: list[str], tries: int =
             out, problems = {}, ["bad_json"]
         log["attempts"].append({"seed": seed, "problems": problems})
         if not problems:
-            entries = [{"id": f"core-{intent}-{k}", "question": e["question"].strip(), "answer": e["answer"].strip(),
+            slug = re.sub(r"[^A-Za-z0-9_]", "", intent).lower()          # ids go into URLs: no "?" (reverted_card_payment?)
+            entries = [{"id": f"core-{slug}-{k}", "question": e["question"].strip(), "answer": e["answer"].strip(),
                         "source": "core", "intents": [intent]} for k, e in enumerate(out["entries"], 1)]
             return entries, log
     raise RuntimeError(f"{intent}: no usable draft in {tries} tries: {log['attempts']}")
