@@ -111,6 +111,8 @@ def main() -> int:
     ap.add_argument("--oos-retrieved", type=Path)
     ap.add_argument("--oos-faq", type=Path)
     ap.add_argument("--config", type=Path, default=REPO / "configs" / "pipeline.json")
+    ap.add_argument("--thresholds", type=Path,
+                    help="thresholds.json from scripts/eval_handoff.py; overrides the config's hand-off thresholds")
     ap.add_argument("--out-dir", type=Path, help="default: e2e_<job> in $QWEN_RUN_DIR")
     ap.add_argument("--tasks", default="grounded,closed_book,grounded_oos,judge_cited,judge_kb")
     ap.add_argument("--judge-kb-sample", type=int, default=800, help="answered replies per condition for judge_kb")
@@ -125,6 +127,11 @@ def main() -> int:
     tasks = set(args.tasks.split(","))
     client = gen.QwenClient.from_env(args.endpoint)
     thresholds = load_config(args.config)["handoff"]
+    if args.thresholds:
+        tuned = json.loads(args.thresholds.read_text(encoding="utf-8"))
+        thresholds = {**thresholds, **{k: tuned.get(k) for k in ("min_classifier_confidence", "min_reranker_score")},
+                      "rule": tuned.get("rule"), "from": str(args.thresholds)}
+    print("hand-off thresholds:", json.dumps(thresholds), flush=True)
 
     def faq(path):
         return {e["id"]: e for e in map(json.loads, open(path, encoding="utf-8"))}
