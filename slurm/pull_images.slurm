@@ -1,0 +1,39 @@
+#!/bin/bash -l
+#SBATCH --job-name=pull_images
+#SBATCH --partition=short
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=02:00:00
+#SBATCH --output=logs/%x_%j.out
+#SBATCH --error=logs/%x_%j.err
+
+# Turn the demo's two Docker images into Apptainer images on a CPU node, before slurm/demo_apptainer.slurm needs them:
+#   sbatch slurm/pull_images.slurm            # writes $ROOT/containers/{app,vllm}.sif
+# Unpacking a multi-GB image into /scratch took over an hour on 2026-12-04 (many small files on a busy filesystem), so
+# the unpacking happens on the node's local /tmp; only the finished .sif files are written to /scratch.
+# Knobs: APP_IMAGE, VLLM_IMAGE, ONLY (app or vllm).
+set -euo pipefail
+cd "${SLURM_SUBMIT_DIR:?Submit this job from the repository root}"
+ROOT=/scratch/$USER/cs6120
+CT=$ROOT/containers
+APP_IMAGE=${APP_IMAGE:-docker://ghcr.io/usp787/cs6120-assistant:latest}
+VLLM_IMAGE=${VLLM_IMAGE:-docker://vllm/vllm-openai:v0.19.1}
+export APPTAINER_CACHEDIR=$ROOT/apptainer_cache
+export APPTAINER_TMPDIR=${TMPDIR:-/tmp}/apptainer_${SLURM_JOB_ID:-local}
+mkdir -p "$CT" "$APPTAINER_CACHEDIR" "$APPTAINER_TMPDIR"
+trap 'rm -rf "$APPTAINER_TMPDIR"' EXIT
+echo "job=${SLURM_JOB_ID:-local} node=$(hostname -s) start=$(date -Is)"
+
+for item in "app $APP_IMAGE" "vllm $VLLM_IMAGE"; do
+  set -- $item
+  [ -z "${ONLY:-}" ] || [ "$ONLY" = "$1" ] || continue
+  echo "== $1 <- $2 $(date -Is)"
+  apptainer pull --force "$APPTAINER_TMPDIR/$1.sif" "$2"
+  cp "$APPTAINER_TMPDIR/$1.sif" "$CT/$1.sif.tmp" && mv "$CT/$1.sif.tmp" "$CT/$1.sif"
+  rm -f "$APPTAINER_TMPDIR/$1.sif"
+done
+ls -lh "$CT"
+[ -f "$CT/app.sif" ] && apptainer exec "$CT/app.sif" python -c \
+  "import torch, gradio, faiss, transformers; print('app:', torch.__version__, gradio.__version__, transformers.__version__)"
+[ -f "$CT/vllm.sif" ] && apptainer exec "$CT/vllm.sif" python3 -c "import vllm; print('vllm:', vllm.__version__)"
+echo "done $(date -Is)"

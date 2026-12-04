@@ -14,7 +14,8 @@
 # config needs no image rebuild). From the repo root:
 #   sbatch slurm/demo_apptainer.slurm                                   # 2 h in gpu-short
 #   sbatch --partition=gpu --time=08:00:00 slurm/demo_apptainer.slurm   # a longer session
-# The log prints the SSH tunnel command for a laptop browser. Knobs: APP_IMAGE, VLLM_IMAGE, PULL=1 (re-pull images).
+# The log prints the SSH tunnel command for a laptop browser. Knobs: APP_IMAGE, VLLM_IMAGE, PULL=1 (re-pull images),
+# STARTUP_MIN (75). Pull the images first with slurm/pull_images.slurm (CPU), or this job spends GPU time on it.
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:?Submit this job from the repository root}"
 ROOT=/scratch/$USER/cs6120
@@ -25,7 +26,7 @@ VLLM_IMAGE=${VLLM_IMAGE:-docker://vllm/vllm-openai:v0.19.1}
 JOB=${SLURM_JOB_ID:-local}
 RUN=$ROOT/run
 EP=$RUN/qwen_endpoint_$JOB.env
-export APPTAINER_CACHEDIR=$ROOT/apptainer_cache APPTAINER_TMPDIR=$ROOT/apptainer_tmp
+export APPTAINER_CACHEDIR=$ROOT/apptainer_cache APPTAINER_TMPDIR=${TMPDIR:-/tmp}/apptainer_$JOB   # unpack on local disk
 mkdir -p "$CT" "$APPTAINER_CACHEDIR" "$APPTAINER_TMPDIR" "$RUN" "$ROOT/cache/vllm_container"
 echo "job=$JOB node=$(hostname -s) start=$(date -Is)"
 
@@ -49,7 +50,7 @@ apptainer exec --nv --bind /scratch \
   --override-generation-config '{"temperature": 0.7, "top_p": 0.8, "top_k": 20, "min_p": 0.0}' \
   --no-enable-prefix-caching > "$RUN/vllm_container_$JOB.log" 2>&1 &
 VLLM_PID=$!
-cleanup() { rm -f "$EP"; kill "$VLLM_PID" ${APP_PID:-} 2>/dev/null || true; }
+cleanup() { rm -f "$EP"; kill "$VLLM_PID" ${APP_PID:-} 2>/dev/null || true; rm -rf "$APPTAINER_TMPDIR"; }
 trap cleanup EXIT
 trap 'exit 143' TERM INT
 T0=$(date +%s)
