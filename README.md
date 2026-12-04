@@ -27,7 +27,7 @@ Support teams answer the same kinds of questions over and over, so fast, accurat
 | Dataset | Contents | Use |
 |---|---|---|
 | [BANKING77](https://huggingface.co/datasets/PolyAI/banking77) (PolyAI) | 13,083 customer queries labeled with 77 banking intents: 10,003 train, 3,080 test | Train and test the intent classifiers; test queries for retrieval and replies |
-| FAQ entries (ours, planned) | Reviewed banking questions and answers for all 77 intents; not yet in the repo | Complete the core FAQ coverage |
+| [Core FAQ](data/core_faq/) (ours) | 308 questions and answers, 4 for each of the 77 intents, for a fictional bank; drafted by Qwen 3.8 27B from one fixed policy sheet, team spot check pending | Covers every intent; the reference answers for the judge |
 | [Bitext Retail Banking](https://huggingface.co/datasets/bitext/Bitext-retail-banking-llm-chatbot-training-dataset) | 25,545 synthetic question–answer pairs over 26 intents in 9 categories (accounts, ATM, cards, loans, transfers and more), English | Scales up the FAQ knowledge base with close distractors; a second query set for the classifiers |
 | [BANKING77-OOS](https://github.com/jianguoz/Few-Shot-Intent-Detection) (Zhang et al., 2022) | BANKING77 split into 50 in-scope intents and 27 held-out intents, plus general out-of-scope queries taken from CLINC150 | Tests the hand-off to a human agent |
 
@@ -239,10 +239,10 @@ classifier, a reranker or the reply generator. It adds:
 
 ### Data and evaluation scope
 
-The current snapshot has **21,816 Bitext FAQs**: 6,125 entries mapped to 7 BANKING77 intents and 15,691 untagged
-distractors. The 70 other BANKING77 intents still need reviewed core FAQs. `--core-faq <file.jsonl>` accepts optional
-entries with `id`, `question`, `answer`, `source` and `intents`; no placeholder banking answers are generated.
-`--require-all-intents` makes preparation fail if coverage is incomplete.
+The Bitext snapshot has **21,816 FAQs**: 6,125 entries mapped to 7 BANKING77 intents and 15,691 untagged
+distractors. The **core FAQ** (`data/core_faq/core_faq.jsonl`, 308 entries) covers all 77 intents and is passed with
+`--core-faq`; entries have `id`, `question`, `answer`, `source` and `intents`. `--require-all-intents` makes preparation
+fail if coverage is incomplete. The full knowledge base is 22,124 entries.
 
 Preparation keeps normalized duplicate training questions in the same split and excludes 7 training rows whose
 normalized text also occurs in the official test set. Normalization is case folding plus whitespace collapsing.

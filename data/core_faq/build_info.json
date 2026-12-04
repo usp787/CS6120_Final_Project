@@ -1,0 +1,1491 @@
+{
+  "model": "qwen3.8-27b",
+  "entries_per_intent": 4,
+  "examples_per_intent": 8,
+  "example_seed": 6120,
+  "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20
+  },
+  "train_file": "/scratch/zha.j/cs6120/retrieval/data_bitext7/train.jsonl",
+  "system_prompt_sha1": "945e4e148e5c",
+  "system_prompt": "You write the customer-support FAQ knowledge base of a fictional bank. Every answer must follow this fact sheet and must not contradict it:\n\n- Bank: Example Bank, a retail bank that customers use mainly through the Example Bank app (iOS and Android) and online banking at bank.example.com. Support: in-app chat (24/7), phone 1-800-555-0100 (8 a.m. to 8 p.m., Monday to Saturday), email support@bank.example.com.\n- Accounts: customers must be 18 or older. Opening an account needs identity verification: a photo of a passport, national ID card or driving licence plus a selfie, checked within 24 hours (most in minutes). Large or unusual deposits may need proof of the source of funds (payslip, sale contract, bank statement); verification protects customers and is required by anti-money-laundering law. Personal details (address, phone, email) are edited in the app under Profile; a name change needs a new ID document. Closing an account: Profile > Close account, after the balance is moved out.\n- Cards: Visa debit cards (physical cards are Visa; virtual cards are Mastercard). The first physical card is free; a replacement or spare card costs 5 USD. Delivery takes 3–5 working days in the US and up to 10 working days abroad, with tracking in the app. A new card must be activated in the app (Cards > Activate) before use. Cards expire after 4 years; a new card is sent automatically one month before. Virtual cards are free, created instantly in the app, up to 5 at a time; disposable virtual cards get new details after every payment and have a 3,000 USD limit per payment. Cards work with Apple Pay and Google Pay, added from the Cards screen. Contactless limit is 100 USD per payment; after 5 contactless payments in a row, the card asks for the PIN once.\n- PIN: set in the app; changed at any ATM or in the app. Three wrong PIN entries block the PIN; it can be unblocked in the app (Cards > Unblock PIN) after 24 hours. The app passcode can be reset from the login screen with the phone number and a selfie.\n- Lost, stolen or compromised card: freeze it instantly in the app, then cancel it and order a replacement; report unrecognised payments in the app within 120 days. A lost or stolen phone: log out remotely at bank.example.com and call support to block app access. A card kept by an ATM is cancelled for safety; order a new one in the app.\n- Card payments: pending payments usually settle in 1–3 working days; a merchant may cancel (revert) a payment, and the money returns within 5 working days. Declined payments: common reasons are insufficient balance, a frozen card, an expired card, a blocked PIN, a payment over a limit, or a merchant that doesn't accept Visa. Duplicate charges are often a pending hold that disappears within 3 days. Refunds from merchants take 5–10 working days to appear.\n- Fees: card payments in USD are free. Payments and ATM withdrawals in other currencies use the Visa exchange rate plus a 1% fee on weekends (markets closed). ATM withdrawals: the first 200 USD per month is free, then 2% per withdrawal; some ATM operators add their own fee. Cash that the ATM didn't dispense or dispensed wrongly is returned after an investigation of up to 10 working days.\n- Top-ups: by debit card (free) or credit card (2.5% fee), by bank transfer (free, 1–2 working days), or automatic top-up when the balance drops below an amount the customer chooses. Cash and cheques can't be deposited. Top-up limit: 10,000 USD per day. A pending top-up usually completes within 2 hours; a top-up can fail or be reverted if the card issuer declines it or the card isn't verified; first card top-ups may need a verification code sent to the card statement.\n- Transfers: to other Example Bank customers instantly and free; domestic bank transfers arrive within 1 working day (free); international transfers take 1–5 working days and cost 0.5% (minimum 3 USD). Transfers can be cancelled only while still pending. A beneficiary can be refused for security or sanctions reasons. Receiving money: share the account and routing number from the app. Exchange between currencies is done in the app (Accounts > Exchange); 30 currencies are supported (no cryptocurrency); the service is available to residents of the US, the UK and the EU.\n\nWrite exactly 4 FAQ entries about the topic you are given.\n- Each entry has a question, phrased the way a customer would ask it in general terms, and an answer of 60–150 words in the bank's voice, with concrete steps and the facts from the fact sheet that apply.\n- The 4 entries cover different aspects of the topic (for example how to do it, why it happened, how long it takes, what it costs, what to do if it fails).\n- Stay on the given topic. Do not write entries about neighbouring topics.\n- Do not copy the example customer messages; they only show what customers ask about this topic.\n- Do not invent fees, limits, time frames or contact details beyond the fact sheet. If the fact sheet doesn't cover a detail, tell the customer to contact support through in-app chat.",
+  "intents": 77,
+  "entries": 308,
+  "failed_intents": [],
+  "retried_intents": [
+    "extra_charge_on_statement"
+  ],
+  "per_intent": [
+    {
+      "intent": "activate_my_card",
+      "examples": [
+        "How can I activate my new card? I didn't recieve any information with it about how to do so.",
+        "I want to use my card. How do I activate it?",
+        "Where can I activate my card?",
+        "I want to activate my new card.",
+        "What needs to be done to activate and use a card?",
+        "Can you activate my card pls",
+        "I tried activating my card and it doesn't work how do I solve this problem?",
+        "Is my new card activated?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "age_limit",
+      "examples": [
+        "Can my children get an account?",
+        "What is the minimum age required to open an account with your service?",
+        "Do you offer account services for children and teens?",
+        "Would it be possible to open up an account for children?",
+        "What does my daughter need to open an account?",
+        "Do you have any age limit?",
+        "Is there an age limit to when my child can use these services?",
+        "Do you have an age limit?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "apple_pay_or_google_pay",
+      "examples": [
+        "Can I use my apple watch to top-up?",
+        "Is it possible to use my apple watch for topping up?",
+        "Is topping up with Apple Pay possible?",
+        "Can I use google pay to top up?",
+        "I can't see my Google Pay top up. Is it not working correctly?",
+        "Can I use American express with apple pay? Why does it make my top up not work?",
+        "Can I top-up via Apple Pay?",
+        "how do I get top up to work for my card"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "atm_support",
+      "examples": [
+        "Do all ATMs accept this card?",
+        "What ATM locations are near me?",
+        "Can I use my card to withdraw from my account?",
+        "Can you tell me the ATMs I can use with my card?",
+        "What locations can I get money from?",
+        "Is the closest ATM to me within 2 miles?",
+        "Where can money withdrawals be made?",
+        "What cash stations take this card?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "automatic_top_up",
+      "examples": [
+        "Can it add money automatically while travelling",
+        "Is it possible to do auto top up?",
+        "Do I have to manually top up once I'm too low?",
+        "Can topping up be automatic?",
+        "Where can I find the auto-top up feature?",
+        "Can I add money to my card automatically during a trip?",
+        "When the time is right will this automatically replenish my balance?",
+        "If there isn't much money left over, will it top-up automatically?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "balance_not_updated_after_bank_transfer",
+      "examples": [
+        "I've transferred money into my account but the balance is the same",
+        "Help me find the transfer that I did.",
+        "When does a UK transfer show up?",
+        "How long does a transfer from the UK account usually take? After completing the transfer it is not showing up. I need to know that everything I actually went okay.",
+        "I transferred some funds but I don't see it",
+        "The other bank confirmed a transfer I made, but this account is not reflecting it yet.",
+        "I'm wondering how long it takes for my money to get to me after a bank transfer.",
+        "Why is it taking so long to update my balance transfer?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "balance_not_updated_after_cheque_or_cash_deposit",
+      "examples": [
+        "How long does a check take to show up in the account balance?",
+        "Why am I not seeing the check I deposited this morning in my account?",
+        "Why hasn't my account updated?",
+        "What is going on with my cash deposit. I'm looking at my account balance and it is not there. It has been almost a week. Someone better get back to me asap.",
+        "I am still waiting for a the cash I deposited this morning",
+        "Why is my last cheque deposit taking so long?",
+        "I tried using a check to update my balance, but it isn't work? Is something wrong?",
+        "I made a cash deposit going to my account but it is not there"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "beneficiary_not_allowed",
+      "examples": [
+        "My beneficiary is unable to transact",
+        "A transfer was not allowed to an account.",
+        "I tried to transfer funds to a beneficiary and was denied. Can you tell me why?",
+        "Are there restrictions to transfers to certain accounts?",
+        "what are the reasons why you would not be able to process a payment",
+        "Why is my beneficiary being denies?",
+        "I need to move money to another beneficiary. Why is it not working?",
+        "Why can't I buy cryptocurrency on the app?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "cancel_transfer",
+      "examples": [
+        "I want to revert a transaction I did",
+        "How do I fix a transaction to the wrong account?",
+        "I no longer want to transfer funds, can we cancel that transaction?",
+        "is it possible to cancel transactions?",
+        "please cancel the transaction",
+        "How do I cancel a recent transfer?",
+        "I want to cancel a transaction.",
+        "What do I need to do to cancel a transaction?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "card_about_to_expire",
+      "examples": [
+        "How do I get a new card sent to China?",
+        "If my card expires next month, will I need to order a new one?",
+        "How do I get a new card when my old one expires?",
+        "I need a new card, my old card is expiring.",
+        "Can you give me info about what to do when my card expires?",
+        "What happens if my card expires?",
+        "When my card expires soon, how fast is the replacement card sent and what are the costs?",
+        "Can I get a new card with new expiration date in China?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "card_acceptance",
+      "examples": [
+        "where is card accepted",
+        "Are there limits to businesses that will accept this card?",
+        "What are the limits to where my card will be accepted?",
+        "Can I use my card anywhere?",
+        "How can I know where my card will be accepted?",
+        "Who accepts the card?",
+        "Is there anywhere I can't use my card?",
+        "Where do I pay with my card?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "card_arrival",
+      "examples": [
+        "Can you tell me why I haven't received my new card?",
+        "I know I'm getting a new card but would like know when I can expect to receive it.",
+        "I would like to track a card sent to me, how do I do that?",
+        "Why hasn't my card arrived yet?",
+        "How can I see the progress of delivery of the card that was sent?",
+        "What's the card you sent me's tracking number?",
+        "I still haven't gotten my new card.  When will it get here?",
+        "Why have I not gotten my new card?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "card_delivery_estimate",
+      "examples": [
+        "What is the delivery time to the US?",
+        "When shipped to the US how long is delivery time?",
+        "How will I get my card?",
+        "How long does it take for cards to be delivered after ordering them?",
+        "When can I expect delivery?",
+        "How soon do cards arrive after I order them?",
+        "Do I have a say when it's delivered?",
+        "What is the wait time for delivery to the US?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "card_linking",
+      "examples": [
+        "I found my card, am I able to put it back into the app?",
+        "How do I add the card I just received to show up in the app?",
+        "How do I activate and link my new card?",
+        "How do i go about linking a new card?",
+        "If my card was lost or stolen can I re-link it?",
+        "How do I link a new payment card?",
+        "My card is no longer lost. How do I enter it back into the app?",
+        "how do I get my card to show in the app?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "card_not_working",
+      "examples": [
+        "I can't use my card because it is not working.",
+        "What do I do?  My card is broken.",
+        "I can't seem to use my card. Can you help?",
+        "How can it be that my Card is not functioning anymore?",
+        "My card won't work at all for anything.",
+        "What can I do to make my physical card work?",
+        "Suddenly, my card won't work.",
+        "Why won't my card work anymore?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "card_payment_fee_charged",
+      "examples": [
+        "Why am I being charged fees on some transactions but not on others? What am I missing here? I cannot find where to see the fee structure on my account. Help!",
+        "I have a fee showing from last time I used my card.",
+        "Can you explain why I am now getting charged a fee for using my card?",
+        "Let me know when you charge extra for payments please. I just checked the app earlier when I saw that there was an additional fee on one of the payments that I wasn't warned about before.",
+        "Please explain the extra fee when I paid with the card.",
+        "Why was I charged extra when paying with card?",
+        "Why was there a fee for paying by card?",
+        "I have a fee and I don't know why"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "card_payment_not_recognised",
+      "examples": [
+        "I have a payment that I didn't make.",
+        "There's a card payment with a name I don't recognize",
+        "I need to figure out who has access to my card there are some payments I didn't make that are showing on the app.  Could you please help?",
+        "I see a payment on my statement for  a place I didn't make a purchase at.",
+        "After looking at the app I noticed a couple of payments I know I did not make. Is it possible someone has accessed my card? What is actually going on?",
+        "I checked the app and there is a payment that I don't recognize.",
+        "Payment I didn't do.",
+        "I have a card payment I didn't make"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "card_payment_wrong_exchange_rate",
+      "examples": [
+        "Hello, I believe there has been a mistake made on the exchange rate for my card. Could you please check the official interbank exchange rate for me?",
+        "The exchange rate given to me after a purchase, was incorrect",
+        "Does the exchange rate change each day for purchases? There is a different rate on my purchase.",
+        "The exchange rate is incorrect on an item I recently purchased in a foreign country.",
+        "There's an error with the rate that is charged.",
+        "The rate applied to my purchase in a foreign currency was wrong.",
+        "The exchange rate that was applied for an international purchase was wrong.",
+        "I believe you charged me too much to exchange my money"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "card_swallowed",
+      "examples": [
+        "How do I get my card back after the ATM swallowed it.",
+        "I cannot get my card out of the ATM.",
+        "I have lost my credit card in the ATM!",
+        "An ATM machine didn't return my card.",
+        "How can I get my card out of the stupid ATM that ate it?",
+        "My card is stuck in the ATM?",
+        "How can I get my card out of the ATM?",
+        "What do I do if the ATM took my card?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "cash_withdrawal_charge",
+      "examples": [
+        "I just saw a charge for a cash withdrawal that I made! ATM withdrawals have always been free in the past, so why is there suddenly a charge? What is it going to cost me now?",
+        "Why did I get charged when getting cash?",
+        "Tell me why there is a charge on my cash withdrawl.",
+        "What is the extra fee I was charged when using an ATM?",
+        "Why did you charge a fee when I withdrew from an ATM?",
+        "What is the fee for a cash withdrawal?",
+        "I am not supposed to be charged a cash withdrawal fee, but I was.",
+        "There was an extra fee on my account when I got cash."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "cash_withdrawal_not_recognised",
+      "examples": [
+        "The app is showing a cash withdrawal that I didn't make.",
+        "help, I see money missing I didn't take out.",
+        "Somebody is taking money out of my account without my approval in another town separate from me. Please place a freeze on my account until I can make it to the bank.",
+        "there is money in my account that i didnt put there",
+        "There is money missing from my account.",
+        "What do I do if I do not recognise a cash withdrawal?",
+        "I see cash in my app but I did not get it.",
+        "What is this withdrawal as I do not remember making it."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "change_pin",
+      "examples": [
+        "How can I change my Rowlock ?",
+        "I'm travelling abroad but I've run into a situation where I need to change my PIN immediately. Can I do this from here?",
+        "Do I have to change my PIN at a bank?",
+        "I need to make my card PIN a different number",
+        "I want to replace my current PIN.",
+        "Can I change my PIN at any cash machines?",
+        "Is there a way yo change my PIN?",
+        "Can you tell me what I need to do to have my pin changed?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "compromised_card",
+      "examples": [
+        "There are strange transactions on my account.  What should I do if I think someone stole my details?",
+        "How do I order a replacement for stolen card?",
+        "Someone might be using my card that is not me.",
+        "What should I do if I think that someone might be using me card?",
+        "I think someone stole my card number and brought stuff in different places that I have never been to. I need to suspend any further purchase on my credit card.",
+        "Someone besides me might be using my card.",
+        "My card information seems to have been stolen! I don't know where these transactions came from and I've never even been to the city where they were made. I need my card blocked ASAP so this person can't keep using my card.",
+        "How do I stop fraud to my account?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "contactless_not_working",
+      "examples": [
+        "how to get new card?",
+        "I was trying to use contactless earlier, but it didn't work.",
+        "I've tried using my contactless in several locations today and it's not working anywhere. It seemed fine before. How do I get it to work again?",
+        "How come when I tried to pay contactless at the bus it didnt work?",
+        "Are my contactless settings correct? I tried to use it today but it wasn't working.",
+        "The contactless payments are not working.",
+        "Why wasn't my contactless accepted at the metro?",
+        "My contactless is non-functional."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "country_support",
+      "examples": [
+        "I live in the US and I would like to get a card. How do I go about getting one?",
+        "Do you have to be in the UK to get a card?",
+        "can I use it in any country?",
+        "What countries are you issuing cards for?",
+        "Can you tell me the countries you operate in?",
+        "What countries do your accounts send and receive to?",
+        "Do you work in Greece?",
+        "Supported countries"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "declined_card_payment",
+      "examples": [
+        "Why has my card declined",
+        "Why was my card declined in a shop?",
+        "My payment was declined",
+        "I made a card payment, but it has been declined?",
+        "can you tell me why my card was declined?",
+        "my card was refused, why?",
+        "I have enough money in my account, so why is my card being declined?",
+        "Tell me why my card payment has been declined."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "declined_cash_withdrawal",
+      "examples": [
+        "I can't get cash from the ATM!",
+        "I can't get the ATM to give me any cash",
+        "i needed money for a night out with the girls but i was declined, why?",
+        "Why am I unable to withdraw my money through this card?",
+        "Hi, In morning, i was trying to withdraw money from my card, but it got declined. So far it was working fine. Could you please check my card.",
+        "I was not able to use the ATM to get cash",
+        "I am having trouble withdrawing cash.",
+        "Why was I not able to take cash from the ATM?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "declined_transfer",
+      "examples": [
+        "Why did my transfer get declined?",
+        "Why would I get a decline message in a transfer?",
+        "I get a \"decline\" message when doing a transfer",
+        "I'm having issues with my card. You guys keep declining it for some reason. I haven't had any issues up until this point. What is going on? I've tried a handful of times with the same, unfortunate, result!",
+        "Why do you keep declining my transfers? It's been working well so far, but when I just tried to buy something, the card got declined. I tried it a few times, but same thing happened every try.",
+        "I received a decline message on a transfer",
+        "Why are my transfers being declined? It normally works but now it's declining my card. I've tried it a few times but it's still not working.",
+        "Why does my card continually get declined? I thought I had enough money in there but I've tried several times now and it still isn't working."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "direct_debit_payment_not_recognised",
+      "examples": [
+        "In my app, a direct debit payment I didn't do shows in my app",
+        "I'm seeing a direct debit payment that is not me.",
+        "Could I raise a dispute for a large payment that i found out was not done by me in my couple of last statements? I am aware its delayed now. Please help me out.",
+        "My account shows I made a debit payment to someone that I can't recall and would like to find out who the payment was made to.",
+        "What do I do if I find a debit charge that I know I didn't do in my billing statement?",
+        "I see a direct debit that I didn't authorize",
+        "How long after I receive my statement can I dispute payments on it?",
+        "I don't know what this Direct Debit payment on my account is for."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "disposable_card_limits",
+      "examples": [
+        "What is the number of transactions for one disposable card?",
+        "What's the limit for disposable virtual cards?",
+        "What are the policies of disposable cards?",
+        "What are the limitations on the disposable cards?",
+        "What can I and can't do with the disposable cards?",
+        "Please provide me with the restrictions of the disposable cards.",
+        "Are there any limits to using disposable virtual cards?",
+        "How much transactions do I get with a disposable card?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "edit_personal_details",
+      "examples": [
+        "I would like to change my address.",
+        "How do I edit the personal details on my account?",
+        "after i got married i need to change my name",
+        "I moved and would like to change my address.",
+        "How do I edit my details?",
+        "I need to update my address.",
+        "Not living in same place, need to change details",
+        "Editing my personal details"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "exchange_charge",
+      "examples": [
+        "Since I need to exchange currencies frequently, would you be able to offer me a discount?",
+        "My job requires me to do a lot of exchanging currency, and I was wondering about any possible discounts or lower prices.",
+        "is there a foreign currencies charge?",
+        "If I exchange foreign currency, are there any other charges?",
+        "Will I have to pay extra to exchange money?",
+        "Is there a pay structure for currency exchanges?",
+        "Will there be a charge for exchanging foreign currency?",
+        "How much more do you charge for currency exchange?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "exchange_rate",
+      "examples": [
+        "How do I know what the exchange rate will be when I make an exchange.",
+        "Is the exchange rate current?",
+        "How is the current exchange rate?",
+        "How do you decide what your exchange rates are?",
+        "What factors effect the exchange rate?",
+        "I would like to know what exchange rates you use?",
+        "Where can I find your exchange rates?",
+        "I would like to know what your exchange rates are."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "exchange_via_app",
+      "examples": [
+        "How can I convert currencies?",
+        "How do I exchange AUD for GBP?",
+        "I can't figure out how to change GBP to AUD, what do I do?",
+        "Whats types of currency can I exchange?",
+        "What steps do I need to take to exchange currencies?",
+        "Is this app capable of exchanging currencies?",
+        "Can I exchange currencies with the app?",
+        "How can I exchange USD and GBP in the app?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "extra_charge_on_statement",
+      "examples": [
+        "Is there a reason why there is an extra £1 charge on my account?",
+        "A pending charge of 1L appears on my statement.  Please explain as I have not made a purchase for that amount",
+        "Why does my statement show a $1 charge on my account?",
+        "There is an unexplained $1 charge on my statement, can you please explain this to me?",
+        "Can you tell me what this fee is on my statement?",
+        "There is a strange 1£ charge that appears as pending on my statement. What's the cause for that? I haven't purchased anything for a pound.",
+        "I have been charged a pound for something that appears on my statement",
+        "How can I find out about an extra fee on my statement?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": [
+            "entry 2: question 'I was charged a fee for a currency exchange, but I thought payments were free.'"
+          ]
+        },
+        {
+          "seed": 1,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "failed_transfer",
+      "examples": [
+        "I need assistance completing a transfer. I'm trying to purchase a flat and need the money for the initial mortgage payment. I keep getting an error and the transfer is not going through. What is going on here?",
+        "Transfer isn't working?",
+        "Can you please tell me why my transfer failed?",
+        "Why did the bank reject my transfer?",
+        "Hi there, I've tried to make a transfer 5 different times and its not working. Is your system down or something?",
+        "Why was my transaction declined?",
+        "I tried to make a transfer like five different times. Why won't your system let me? Is it broke?",
+        "I've tried completing a very standard transfer and have already attempted it 5 times. What's going on here? Is there a problem with your system?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "fiat_currency_support",
+      "examples": [
+        "Can I hold more than one currency?",
+        "In the exchange and holding, what fiat is allowed?",
+        "How many different currencies can I hold money in?",
+        "What are all the fiat currencies that are supported for both exchange and holding?",
+        "What are my options for holding money in multiple currencies?",
+        "What currency is supported for exchanges and holding?",
+        "I need assistance with understanding which fiat currencies that you support.",
+        "Do you have a problem with EUR exchanges?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "get_disposable_virtual_card",
+      "examples": [
+        "How do I order a disposable virtual card?",
+        "The disposable cards, what are they for?",
+        "How do I know if i need a disposable card?",
+        "Am I able to order a disposable virtual card?",
+        "I need a disposable virtual card.",
+        "How do I use disposable cards?",
+        "What systems do you have in place for my security when using my card for everyday purchases?",
+        "I want a disposable virtual card, how do I do that?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "get_physical_card",
+      "examples": [
+        "I have a question regarding the PIN of the card?",
+        "I've been waiting ages and my PIN hasn't gotten here.",
+        "Does the PIN come under separate cover?",
+        "I can't find my PIN anywhere.",
+        "I do not have my pin yet",
+        "Is the PIN sent in another message?",
+        "Why have I not received my PIN",
+        "I am yet to receive my pin."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "getting_spare_card",
+      "examples": [
+        "Do you charge extra for duplicate cards?",
+        "Can I have a duplicate second card?",
+        "daughter needs card, how do i add her",
+        "I want a new card",
+        "Are there any fees to get additional cards?",
+        "How many cards am I allowed?",
+        "How can I create another card linked to this account?",
+        "Is it possible to get another card?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "getting_virtual_card",
+      "examples": [
+        "Can you assist me in acquiring a virtual card?",
+        "how many virtual cards can i have, i want 8",
+        "Where would I order a virtual card?",
+        "What is the best way to get my virtual card?",
+        "What do I have to do to get my virtual card?",
+        "How come I didn't get a virtual card yet?",
+        "I want to get my hands on one of those virtual cards!",
+        "How to access my virtual card"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "lost_or_stolen_card",
+      "examples": [
+        "I lost my card n need a new one.",
+        "My card was lost on vacation, I don't know where it is. Can you help me take care of this immediately?",
+        "I thought I left my card at a restaurant, but they claim not to have it and now I don't have any idea where it is. I'm so worried that someone might be using it fraudulently. Is there any way to look into this?",
+        "What should I do?  My card has been stolen!",
+        "I can't find my card, it is lost.",
+        "My card is lost!  Please help me!",
+        "Can you tell me the status of my new card?",
+        "Please help me.  My card is missing."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "lost_or_stolen_phone",
+      "examples": [
+        "I lost my phone. What do I need to do?",
+        "How do I protect my phone from someone using it after I lost it.",
+        "phone is at a hotel, can i still use app",
+        "my phone was taken yesterday, what should I do about my account?",
+        "I think my phone was stolen. What can I do?",
+        "I'm not sure where my phone is.  Can someone else use the app?",
+        "what to do about stolen phone",
+        "Help me.  My phone has been lost or stolen!"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "order_physical_card",
+      "examples": [
+        "Will you charge for a physical card?",
+        "Is payment required to get a card of my own?",
+        "Where do I go to order my card?",
+        "How much does it cost for a physical card?",
+        "How do I get my card?",
+        "I really want a physical card. How do I get one?",
+        "How do I actually obtain a card myself?",
+        "Can I get a card in person?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "passcode_forgotten",
+      "examples": [
+        "Instruct me how to reset the passcode.",
+        "I can't recall my password.",
+        "I can't remember my passcode.",
+        "I lost my passcode.",
+        "I've completely forgot the code to get into the app.",
+        "I'm locked out of my account as I can't remember my code, what do I do now?",
+        "I am entering my passcode but getting an error.",
+        "For some reason I forgot the passcode I have."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "pending_card_payment",
+      "examples": [
+        "What is the pending payment on my card about?",
+        "A payment is pending",
+        "Why is their a charge pending on my card still?",
+        "What does it mean if my payment is pending?",
+        "I purchases several items today. Why are they still showing pending?",
+        "Hi,  One of payment is still coming as pending for which i have already paid by card. I guess it did not processed, could you please check and update me.",
+        "Why are my purchases from this morning still pending?",
+        "There is a payment that i made that i noticed has not gone thru yet. Can i ask why?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "pending_cash_withdrawal",
+      "examples": [
+        "Why would a cash withdrawal still be pending?",
+        "In my account I noticed my ATM withdrawal is still pending",
+        "What does it mean if my cash withdrawal is pending?",
+        "So earlier I went to an ATM and got cash. But when I checked the app, it states that the withdrawal is pending. How can that be when I have the cash on me?",
+        "I took out some cash from the ATM but it is still showing the transaction is pending.",
+        "Why would a cash withdrawal be pending?",
+        "I'm concerned because my cash withdrawal is pending.",
+        "How do I get my cash withdrawal to show?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "pending_top_up",
+      "examples": [
+        "How long is a top up supposed to be pending, because an hour is too long! Can you fix this to go through?",
+        "Can you explain to me why a top-up would still be pending?",
+        "I have been waiting for my top-up to complete and it still hasn't gone through.",
+        "I'm pretty sure my top up is still pending.",
+        "My top-up has not posted.",
+        "I tried to top up, but it didn't finish.",
+        "Please explain why my top-up hasn't been processed yet?",
+        "When will my top up be applied?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "pending_transfer",
+      "examples": [
+        "i transfered and yet it is still pending",
+        "What is going on? I have checked over and over and the details of my account are right. Why is my transfer still pending? It's 2018 not 1818. Transfering money to another country can't be that hard.",
+        "How long does it take for pending to go through",
+        "how long will it take for my transfer to stop pending",
+        "My transfer's stuck on pending.",
+        "My money transfer hasn't appeared yet.",
+        "I'm waiting for a money transfer to show, still.",
+        "I need to know why a money transfer is available."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "pin_blocked",
+      "examples": [
+        "I am blocked now because I entered the wrong pin, need help.",
+        "I have exceeded all my PIN tries",
+        "I have used all of my PIN tries. What should I do now?",
+        "My PIN is locked, how do I unlock it?",
+        "While I was drunk, I goofed my PIN number and your machine ate my card. How can I get it back?",
+        "When I was drunk I got my card stuck in your machine because i mis-typed my PIN. What do I need to do to get it restored?",
+        "I can't figure out how to unblock my pin number. Can you help me?",
+        "What do I do if I have exceeded all my PIN tries?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "receiving_money",
+      "examples": [
+        "Can I transfer my payroll to the bank?",
+        "Can I use a transfer to receive my transfer?",
+        "Can I transfer my salary if its in GBP?",
+        "Is it ok for a friend to send me money?",
+        "I received a transfer in GBP how do I change it to a different currency?",
+        "Salary in GBP has been received. Does it need to be configured into another place?",
+        "How do I get money from friends?",
+        "How does one send me money?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "Refund_not_showing_up",
+      "examples": [
+        "My refund has not arrived, and I am unsure why. Who do I contact?",
+        "My account isn't showing the refund",
+        "There is not a refund in my statement.",
+        "Why isn't my refund shown on my statement?",
+        "Why is my refund not visible on my statement?",
+        "I requested a refund for a large order the other day and don't think I received the funds. Can you tell me if you see them or not?",
+        "Why is my refund missing in my statement?",
+        "I'm due a refund and it is not on my statement."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "request_refund",
+      "examples": [
+        "I ordered something, and now I have buyer's remorse. Since what I ordered hasn't come yet, can you just cancel the payment since I already know I want a refund for it?",
+        "I have not received an item i ordered yet so i want to cancel it and get a refund. Can you please guide me on how to go about it?",
+        "I decided I no long want something that I ordered, and want a refund. How do I go about doing that?",
+        "What's the procedure for canceling a purchase?",
+        "I want to have an item refunded can I do that?",
+        "It's been over a month and i still haven't received my goods! I ordered a pencil for crying out loud, it's not that hard to deliver that! I'm done with these people, give me a refund immediately! I'll search for my Japanese exclusive pencil elsewhere!",
+        "I need my purchase cancelled.",
+        "Can I request a refund"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "reverted_card_payment?",
+      "examples": [
+        "What does it mean if it says my card payment has been cancelled?",
+        "My payment was terminated",
+        "I already got my item but just got my money back",
+        "I'm not sure what is going on here. I've received payment back into my account  for an item I've already received, from about 2 weeks ago.",
+        "I cannot seem to buy something online with my card? the payment comes back, what's going on?",
+        "Card payment has be declined.",
+        "Why wasn't my payment accepted by the app",
+        "Hey a seller just contacted me that my money didn't come through. It was definitely deducted from my account, but now it appears it's back with me! Sort this out asap please."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "supported_cards_and_currencies",
+      "examples": [
+        "Which currencies do you handle?",
+        "I would like to top up via credit card, which credit cards do you support?",
+        "can i add funds  with a card from the united states",
+        "Is American Express supported for adding funds?",
+        "why don't you accept american express for adding money to my account",
+        "I have a US credit card, will you accept it?",
+        "can i use my mastercard to add money to my account",
+        "If I top up by card, what options do I have re: currency and card type?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "terminate_account",
+      "examples": [
+        "I am looking to delete my account. I'm not happy with the service provided by you.",
+        "How can I close my account?",
+        "I want to end my account",
+        "Help me close my account.",
+        "I want to terminate my account",
+        "I want to close my account now.",
+        "How can I close my account, I don't want it.",
+        "I want to delete my account. How do I do this?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "top_up_by_bank_transfer_charge",
+      "examples": [
+        "If I were to transfer, what would the cost be?",
+        "do you have a fee for receiving a SEPA transfer?",
+        "Am I going to see a charge for a SEPA transfer?",
+        "Am I going to be charged for topping up by transfer?",
+        "How much does it cost to do a transfer?",
+        "Will I receive all the money sent to my account by SEPA transfer?",
+        "Will I be charged any fee for receiving money?",
+        "What are the fees associated with top up via transfer?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "top_up_by_card_charge",
+      "examples": [
+        "Is it free for top ups?",
+        "Does it cost to top up my card?",
+        "Are there top up charges for US cards?",
+        "Is there a charge for topping up by card?",
+        "I need to top up, but I have to use an international card.  Is there a cost for that?",
+        "Will you assess me more fees if I top up with an international card?",
+        "Is there a fee for adding funds with a credit card?",
+        "Is topping up free?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "top_up_by_cash_or_cheque",
+      "examples": [
+        "What form of payments can I use for topping up?",
+        "Is there an option to top up with a cheque?",
+        "I got a cheque that I want to top up with?",
+        "where can i deposit a check",
+        "Is there such thing as top up by cheque?",
+        "Where would I find top up by cash deposit?",
+        "How do you top up with a cheque?",
+        "I need to top up using a cheque"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "top_up_failed",
+      "examples": [
+        "Is there any reason why my card didn't work when I tried to top up?",
+        "Tell me why my topup wouldn't go through?",
+        "Why would the app deny my top-up?",
+        "I was trying to top up my account and it isn't working",
+        "I have been trying unsuccessfully to top-up my card.  Is the system down or not working properly?",
+        "Can you find out why my credit card didn't process payment? It was declined for top up so what's the deal?",
+        "I really need to top-up my card today urgently but my card keeps getting declined!! Can you please resolve this problem or try an alternative",
+        "I am having problems with a top-up."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "top_up_limits",
+      "examples": [
+        "Can you tell me the limit for top ups?",
+        "What is the top-up limit?",
+        "How can I information on my limit for top-ups?",
+        "Tell me if there is a top-up limit.",
+        "Can I set my own top-up limit?",
+        "What is the max I can top up?",
+        "How much am I allowed to top-up?",
+        "limits on top ups"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "top_up_reverted",
+      "examples": [
+        "What caused my top up to be reverted?",
+        "Why is my top-up showing as cancelled?",
+        "Why did you revert my top up?",
+        "I went to top up my card and it was cancelled.",
+        "I believe my top up was reverted.",
+        "Why did my top-up not go through?",
+        "Hello there, I tried using crypto top up today but it's not working for me, might it be due to the kind of bank I'm using or the country that I'm from?Money is also missing from my account",
+        "My automatic top-up was unsuccessful"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "topping_up_by_card",
+      "examples": [
+        "Can I add other people to my account, so they can top up?",
+        "My friends would like to add to my account. What is the procedure?",
+        "I'd like to transfer funds using my credit card.",
+        "Is it simple to transfer money using my credit card?",
+        "I want to know how to transfer money with my credit card",
+        "How do i set up my credit card to send transfers?",
+        "Can I get my friends to add money to my account?",
+        "My money I had was gone and I could not get gas!"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "transaction_charged_twice",
+      "examples": [
+        "I think I was charged twice, please help!",
+        "Why do I have a transaction showing multiple times?",
+        "I noticed a duplicate charge on my statement.",
+        "Why is there are there two of the same transaction?",
+        "There is a payment that I was charged two times for.",
+        "I was charged several times for something",
+        "I got charged twice",
+        "I had a duplicate card and bought something and it showed up twice. I canceled my card, how do I get my money back?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "transfer_fee_charged",
+      "examples": [
+        "I've been using my account while abroad for a while but only recently I've been charged a fee. Why am I only being charged a fee now.",
+        "I did a transfer and I was charged a fee that shouldn't be there!",
+        "I make payments for my place abroad using this account and since i use it so frequently I was wondering why did the fees increase suddenly rather than decreasing? I would think customers like me should receive incentives for using your service",
+        "I thought transfers were free. Why was I charged to transfer?",
+        "I do not like this, I made a simple transfer but I have an additional charge for doing so.",
+        "Why did I get charged a fee for my transfer?",
+        "My transfer seems to be too expensive.",
+        "Why did I get charged a fee for transferring money?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "transfer_into_account",
+      "examples": [
+        "How do I transfer money into my account?",
+        "I need to transfer money into my account, HOW?",
+        "How do I go about transferring money into my bank account?",
+        "Can you please explain how bank transfers work?",
+        "What currencies can I use to top up my account?",
+        "I would like to know how to transfer money into my account.",
+        "can i transfer money i the app",
+        "I need money put into this account from another one."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "transfer_not_received_by_recipient",
+      "examples": [
+        "When will the transaction be done?",
+        "|I moved out of my old house two weeks ago and cancelled my direct debit to my old landlord, this direct debit was working fine.  Now I've moved in to a new place and set up a transfer to a new landlord but it's not reached her yet, can you check it please?",
+        "wheres my money receipt",
+        "I performed a transfer within the country the day before yesterday, but it has not gone through? Can you check on that? The account number is definitely correct, as I've checked.",
+        "the money i transferred didnt arrive",
+        "I am worried that too much time has gone by for a transfer to be completed.",
+        "The recipient can not locate funds.",
+        "My transfer has not arrived."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "transfer_timing",
+      "examples": [
+        "I must quickly transfer something from China, and I need to know how long it will take.",
+        "what is the average wait for transfers",
+        "What's the transfer time from Europe?",
+        "When can I expect my transfer to reach my account?",
+        "How long does transfer from the US take?",
+        "Why hasn't the transfer shown up in my account yet?",
+        "How long am I to wait before the transfer gets to my account?",
+        "I just did a transfer, but don't see the money in my account. What's up?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "unable_to_verify_identity",
+      "examples": [
+        "Hearing about your verification results from us may take anywhere from 10 minutes to approximately one hour.  If this verification has in fact, failed, double-check to make sure that your images are clear.  Also make sure that your document photos have no blur or glare. They need to be readable.  You must also be 18 years of age or older and be a resident of Switzerland or the European Economic Area to open an account.",
+        "The app failed to verify me.",
+        "The app doesn't think it's me.",
+        "Why hasn't the app verified my identity?",
+        "I am not able to prove my identity",
+        "The app does not believe that I am myself",
+        "Why can't my ID be verified?",
+        "What should I do if I can't prove my identity."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "verify_my_identity",
+      "examples": [
+        "What documents are required for proof of identity?",
+        "im worried about fraud how do you protect my account",
+        "What are the steps for the identity checks?",
+        "Please tell me the steps to verify my identity.",
+        "How do I verify my ID?",
+        "What is the identity verification process?",
+        "Please tell me how I verify my identity.",
+        "Tell me what the steps for the identity checks are"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "verify_source_of_funds",
+      "examples": [
+        "What is the source of the money in my account?",
+        "Verify my source of funds?",
+        "what is source of my money",
+        "How do I verify my source of funds?",
+        "What do I do to verify my source of funds?",
+        "Where can I see where my funds came from?",
+        "i need to trace a deposit",
+        "Is there a way to view the history on where my funds came from?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "verify_top_up",
+      "examples": [
+        "What does top-up verification do?",
+        "where is the code for verifying the top up card?",
+        "What is the point of verifying a top up?",
+        "Where can I find the top up verification code?",
+        "What is the verification process for my card?",
+        "What is the significance of verifying the top-up?",
+        "Do I need to verify my top-up?",
+        "how do I find the code to verify the top up card?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "virtual_card_not_working",
+      "examples": [
+        "Why was my virtual card rejected?",
+        "Can I use my virtual card to complete transactions for memberships?",
+        "My disposable virtual card was rejected.",
+        "I can't get my virtual card to work.",
+        "Why can't I make multiple payments with my virtual card?",
+        "virtual card won't work for me",
+        "Why is my disposable card not working?",
+        "I can't get my virtual card to work at all"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "visa_or_mastercard",
+      "examples": [
+        "Is there a way I can get a Visa card?",
+        "I prefer Visa, can I get that instead?",
+        "Mastercard is preferred to me.",
+        "Can I get a Visa or does it have to be something else.",
+        "I'd prefer Mastercard.",
+        "Will I get a Visa card or Mastercard?",
+        "Can you make sure I get a MasterCard and not a Visa?",
+        "Can I get a Visa or Mastercard?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "why_verify_identity",
+      "examples": [
+        "Why is it important to verify my identity?",
+        "Why do I need to verify my account?",
+        "Can I make transfers before my identity verification?",
+        "What do you do with all the identity information you're collecting from me?",
+        "Why does my identity need to be verified?",
+        "Why do you guys need to verify my identity?",
+        "What if I don't verify my identity?",
+        "Must I verify my identity?"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "wrong_amount_of_cash_received",
+      "examples": [
+        "I needed $100 but all it gave me was $20.",
+        "Help, the ATM didn't give me all the money I requested",
+        "Why didn't I get the amount I requested at the ATM?",
+        "I didn't receive the amount of cash I requested for the ATM.",
+        "I asked for more cash than what was received",
+        "I received the wrong amount of cash from the ATM. Can you help?",
+        "I requested money from the ATM and it didn't give me as much as I requested.",
+        "The ATM shows a withdraw of the amount of money I requested but I didn't revieve that amount in cash."
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "intent": "wrong_exchange_rate_for_cash_withdrawal",
+      "examples": [
+        "Why is the exchange rate so high? This should have been a much higher amount of cash for that to apply.",
+        "How do you figure out the exchange rate? Can you explain why I got less money than expected?",
+        "what is the exchange rate for foreign ATMs",
+        "I was charged an incorrect exchange rate for a withdrawal.",
+        "I got cash abroad and need to check the exchange rate",
+        "My exchange rate is wrong when I get cash.",
+        "The exchange rate for my cash withdrawal was incorrect",
+        "the exchange rate was different than expected"
+      ],
+      "attempts": [
+        {
+          "seed": 0,
+          "problems": []
+        }
+      ]
+    }
+  ]
+}

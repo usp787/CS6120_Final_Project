@@ -28,7 +28,11 @@ for item in "app $APP_IMAGE" "vllm $VLLM_IMAGE"; do
   set -- $item
   [ -z "${ONLY:-}" ] || [ "$ONLY" = "$1" ] || continue
   echo "== $1 <- $2 $(date -Is)"
-  apptainer pull --force "$APPTAINER_TMPDIR/$1.sif" "$2"
+  for try in 1 2 3 4; do   # registry downloads sometimes break off (HTTP/2 PROTOCOL_ERROR); finished layers are cached
+    apptainer pull --force "$APPTAINER_TMPDIR/$1.sif" "$2" && break
+    [ "$try" -lt 4 ] || { echo "FAIL: could not pull $2"; exit 1; }
+    echo "pull attempt $try failed; retrying in 60 s"; sleep 60
+  done
   cp "$APPTAINER_TMPDIR/$1.sif" "$CT/$1.sif.tmp" && mv "$CT/$1.sif.tmp" "$CT/$1.sif"
   rm -f "$APPTAINER_TMPDIR/$1.sif"
 done
