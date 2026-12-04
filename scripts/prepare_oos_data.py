@@ -8,6 +8,7 @@ From a prepared full data folder (scripts/prepare_retrieval_data.py), writes a n
   (scripts/train_intent_distilbert.py reads these; labels are BANKING77 ids).
 - handoff_valid.jsonl, handoff_test.jsonl: every valid/test query with its kind (in_scope, id_oos, ood_oos); the
   pipeline should hand off the two out-of-scope kinds and answer the in-scope ones.
+Rows with empty text (16 in the source: 10 train, 2 valid, 4 test) are dropped; ids keep the source row numbers.
 """
 from __future__ import annotations
 
@@ -50,6 +51,8 @@ def main() -> None:
         for row, r in enumerate(frame.itertuples(index=False)):
             if only_in_scope and r.kind != "in_scope":
                 continue
+            if not isinstance(r.text, str) or not r.text.strip():   # the source has 16 empty rows; ids keep row numbers
+                continue
             intent = r.intent if isinstance(r.intent, str) else ""      # general out-of-scope rows have no intent (NaN)
             rec = {"id": f"oos-{split}-{row:05d}", "query": r.text, "kind": r.kind, "intent": intent}
             if r.kind == "in_scope":
@@ -75,6 +78,8 @@ def main() -> None:
     write_json(args.out / "coverage.json", coverage)
     split_report = {"source": "BANKING77-OOS", "in_scope_intents": in_scope, "held_out_intents": held_out,
                     "removed_faq_entries": len(entries) - len(kept),
+                    "empty_queries_dropped": {s: int((~f.text.fillna("").str.strip().astype(bool)).sum())
+                                              for s, f in frames.items()},
                     "sizes": {k: len(v) for k, v in partitions.items()},
                     "handoff_sizes": {s: {k: sum(r["kind"] == k for r in recs) for k in ("in_scope", "id_oos", "ood_oos")}
                                       for s, recs in handoff.items()}}
