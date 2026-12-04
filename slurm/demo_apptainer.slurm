@@ -10,7 +10,8 @@
 
 # The demo from the project's Docker images, run with Apptainer on one H200: the official vLLM image serves Qwen 3.8
 # 27B, and the app image (ghcr.io/usp787/cs6120-assistant, built from the Dockerfile) serves the UI and API on port
-# 7860, using the index and classifier already built on scratch. From the repo root:
+# 7860, using the index and classifier already built on scratch and this checkout's configs/pipeline.json (so a newer
+# config needs no image rebuild). From the repo root:
 #   sbatch slurm/demo_apptainer.slurm                                   # 2 h in gpu-short
 #   sbatch --partition=gpu --time=08:00:00 slurm/demo_apptainer.slurm   # a longer session
 # The log prints the SSH tunnel command for a laptop browser. Knobs: APP_IMAGE, VLLM_IMAGE, PULL=1 (re-pull images).
@@ -68,6 +69,7 @@ apptainer exec --nv --bind /scratch \
   --env CLASSIFIER_DIR=$ROOT/retrieval/classifiers_$TAG/distilbert_checkpoint \
   --env EMBED_MODEL=$ROOT/models/Qwen3-Embedding-0.6B,RERANK_MODEL=$ROOT/models/bge-reranker-v2-m3 \
   --env DISTILBERT=$ROOT/models/distilbert-base-uncased,GRADIO_ANALYTICS_ENABLED=False \
+  --env PIPELINE_CONFIG="$PWD/configs/pipeline.json" \
   "$CT/app.sif" /entrypoint.sh demo > "$RUN/demo_app_$JOB.log" 2>&1 &
 APP_PID=$!
 T0=$(date +%s)
