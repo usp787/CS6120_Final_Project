@@ -56,6 +56,14 @@ def candidates(x: np.ndarray) -> np.ndarray:
         np.array([-np.inf])
 
 
+def auroc(pos: np.ndarray, signal: np.ndarray) -> float:
+    """AUROC of "low signal means out of scope"; a missing score (-inf, no candidates) ranks lowest."""
+    x = signal.copy()
+    finite = x[np.isfinite(x)]
+    x[~np.isfinite(x)] = (finite.min() - 1.0) if len(finite) else 0.0
+    return round(float(roc_auc_score(pos, -x)), 4)
+
+
 def f1(handoff: np.ndarray, pos: np.ndarray) -> float:
     tp = (handoff & pos).sum()
     return 2 * tp / (handoff.sum() + pos.sum()) if handoff.sum() + pos.sum() else 0.0
@@ -93,11 +101,11 @@ def main() -> None:
         for k in ("min_classifier_confidence", "min_reranker_score"):
             if t[k] is not None and not np.isfinite(t[k]):
                 t[k] = None
-    report = {"auroc": {"classifier_confidence": {s: round(roc_auc_score(d["pos"], -d["p"]), 4)
+    report = {"auroc": {"classifier_confidence": {s: auroc(d["pos"], d["p"])
                                                   for s, d in (("valid", va), ("test", te))}},
               "rules": {}, "never_hand_off": {"test": metrics(te, np.zeros(len(te["p"]), dtype=bool))}}
     if np.isfinite(va["r"]).any():
-        report["auroc"]["reranker_top"] = {s: round(roc_auc_score(d["pos"], -d["r"]), 4)
+        report["auroc"]["reranker_top"] = {s: auroc(d["pos"], d["r"])
                                            for s, d in (("valid", va), ("test", te))}
     for name, t in rules.items():
         report["rules"][name] = {"thresholds": t, "valid": metrics(va, apply(va, t)), "test": metrics(te, apply(te, t))}
