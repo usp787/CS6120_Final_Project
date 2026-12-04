@@ -50,9 +50,10 @@ def main() -> None:
         for row, r in enumerate(frame.itertuples(index=False)):
             if only_in_scope and r.kind != "in_scope":
                 continue
-            rec = {"id": f"oos-{split}-{row:05d}", "query": r.text, "kind": r.kind, "intent": r.intent or ""}
+            intent = r.intent if isinstance(r.intent, str) else ""      # general out-of-scope rows have no intent (NaN)
+            rec = {"id": f"oos-{split}-{row:05d}", "query": r.text, "kind": r.kind, "intent": intent}
             if r.kind == "in_scope":
-                rec["label"] = int(ids[r.intent])
+                rec["label"] = int(ids[intent])
             out.append(rec)
         return out
 
