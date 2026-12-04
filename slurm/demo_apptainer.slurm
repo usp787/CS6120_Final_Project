@@ -55,7 +55,7 @@ trap 'exit 143' TERM INT
 T0=$(date +%s)
 until curl -sf --noproxy '*' "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; do
   kill -0 "$VLLM_PID" 2>/dev/null || { echo "FAIL: vLLM exited; end of its log:"; tail -n 40 "$RUN/vllm_container_$JOB.log"; exit 1; }
-  [ $(( $(date +%s) - T0 )) -lt 2700 ] || { echo "FAIL: vLLM not ready after 45 min"; exit 1; }
+  [ $(( $(date +%s) - T0 )) -lt $(( ${STARTUP_MIN:-75} * 60 )) ] || { echo "FAIL: vLLM not ready after ${STARTUP_MIN:-75} min"; exit 1; }
   sleep 5
 done
 echo "vLLM (container) ready after $(( $(date +%s) - T0 )) s on port $PORT"

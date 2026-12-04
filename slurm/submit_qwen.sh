@@ -1,7 +1,7 @@
 #!/bin/bash
 # Queue Qwen 3.8 27B on one GPU (slurm/serve_qwen.slurm):
 #   bash slurm/submit_qwen.sh <h200|a100> [smoke|serve|run] [more sbatch options]
-#   smoke: 75 min, start, test, stop.     serve: 2 h, keep serving.
+#   smoke: 90 min, start, test, stop.     serve: 2 h, keep serving.
 #   run: 2 h, start, run the command in RUN_CMD, stop:
 #     RUN_CMD='python scripts/smoke_generate.py' bash slurm/submit_qwen.sh h200 run
 # All run in gpu-short (2-h cap; 2 GPUs and 2 running jobs per user). Options given after the mode win, e.g. a longer
@@ -15,7 +15,7 @@ case $GPU in
   *) echo "usage: bash slurm/submit_qwen.sh <h200|a100> [smoke|serve|run] [more sbatch options]" >&2; exit 2 ;;
 esac
 case $MODE in
-  smoke) PART=(--partition=gpu-short --time=01:15:00) ;;   # room for a cold start (up to 45 min) plus the tests
+  smoke) PART=(--partition=gpu-short --time=01:30:00) ;;   # room for a cold start (up to 75 min) plus the tests
   serve|run) PART=(--partition=gpu-short --time=02:00:00) ;;   # gpu-short's cap
   *) echo "the mode is smoke, serve or run, not '$MODE'" >&2; exit 2 ;;
 esac

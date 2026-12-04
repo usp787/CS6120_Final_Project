@@ -86,11 +86,14 @@ trap cleanup EXIT
 trap 'exit 143' TERM INT                               # at the time limit, still run cleanup
 
 # A cold start (empty compile caches) took 13 min on an H200, mostly compiling the linear-attention kernels; later
-# starts reuse $ROOT/cache.
+# starts reuse $ROOT/cache. Reading the weights from a busy /scratch has taken up to 24 min (2026-12-04, after the
+# monthly purge emptied the caches: not ready at 45 min), so the default limit is 75 min (knob STARTUP_MIN).
+STARTUP_MIN=${STARTUP_MIN:-75}
 T0=$(date +%s)
 until curl -sf --noproxy '*' "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; do
   kill -0 "$VLLM_PID" 2>/dev/null || { echo "FAIL: vLLM exited during startup; the end of $VLOG:"; tail -n 40 "$VLOG"; exit 1; }
-  [ $(( $(date +%s) - T0 )) -lt 2700 ] || { echo "FAIL: vLLM not healthy after 45 min; the end of $VLOG:"; tail -n 40 "$VLOG"; exit 1; }
+  [ $(( $(date +%s) - T0 )) -lt $(( STARTUP_MIN * 60 )) ] || {
+    echo "FAIL: vLLM not healthy after $STARTUP_MIN min; the end of $VLOG:"; tail -n 40 "$VLOG"; exit 1; }
   sleep 5
 done
 STARTUP=$(( $(date +%s) - T0 ))
