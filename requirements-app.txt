@@ -1,0 +1,15 @@
+# The demo container (Dockerfile): retrieval, classifier, reranker and the web UI. The LLM runs in its own container
+# (vllm/vllm-openai, docker-compose.yml). torch is installed first in the Dockerfile (2.10.0, CUDA 12.8 build).
+transformers>=5.0
+sentence-transformers>=5.0
+accelerate>=1.0
+scikit-learn>=1.5
+faiss-cpu>=1.9
+rank-bm25>=0.2.2
+pandas>=2.2
+pyarrow>=17
+numpy>=2.0
+huggingface_hub>=0.30
+gradio>=5.0
+fastapi>=0.110
+uvicorn>=0.29

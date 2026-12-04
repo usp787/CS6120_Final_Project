@@ -1,0 +1,58 @@
+# The whole assistant on one machine with an NVIDIA GPU of 80 GB or more (Qwen 3.8 27B in BF16 needs ~56 GB):
+#   QWEN_API_KEY=any-secret docker compose up
+# then open http://localhost:7860. The first start downloads Qwen 3.8 27B (56 GB) into the hf-cache volume and builds
+# the app's assets (models, FAQ index, intent classifier) into the assets volume; later starts reuse both.
+# Driver note: the vLLM image is a CUDA 12.9 build and runs on drivers 535-570+ through CUDA's compatibility rules.
+services:
+  llm:
+    image: vllm/vllm-openai:v0.19.1
+    command:
+      - Qwen/Qwen3.8-27B
+      - --revision=1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0
+      - --served-model-name=qwen3.8-27b
+      - --language-model-only
+      - --dtype=bfloat16
+      - --max-model-len=16384
+      - --gpu-memory-utilization=0.80
+      - --reasoning-parser=qwen3
+      - '--default-chat-template-kwargs={"enable_thinking": false}'
+      - '--override-generation-config={"temperature": 0.7, "top_p": 0.8, "top_k": 20, "min_p": 0.0}'
+      - --no-enable-prefix-caching
+    environment:
+      VLLM_API_KEY: ${QWEN_API_KEY:?set QWEN_API_KEY to any secret}
+      HF_TOKEN: ${HF_TOKEN:-}
+      VLLM_NO_USAGE_STATS: "1"
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+    ipc: host
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 45m
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]
+
+  app:
+    image: ghcr.io/usp787/cs6120-assistant:latest
+    build: .
+    depends_on:
+      llm: {condition: service_healthy}
+    environment:
+      QWEN_BASE_URL: http://llm:8000/v1
+      QWEN_API_KEY: ${QWEN_API_KEY}
+      QWEN_MODEL: qwen3.8-27b
+    ports:
+      - "7860:7860"
+    volumes:
+      - assets:/assets
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]
+
+volumes:
+  hf-cache:
+  assets:

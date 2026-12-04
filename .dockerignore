@@ -1,0 +1,10 @@
+.git
+.venv
+artifacts
+logs
+results
+docs
+tests
+**/__pycache__
+*.pdf
+*.tex
