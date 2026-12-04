@@ -140,7 +140,7 @@ TAs can open any citation and check the reply against the entry it came from.
 |---|---|---|---|
 | Intent classification | TF-IDF + Logistic Regression vs. fine-tuned DistilBERT | BANKING77 test; Bitext questions with a mapped intent | Accuracy, macro-F1, confusion matrix |
 | FAQ retrieval | Qwen3-Embedding-0.6B + FAISS + reranker vs. BM25 and MiniLM, each with and without the intent filter | BANKING77 test queries against the full FAQ index | Recall@k, MRR |
-| Grounded replies | Replies from the top three entries vs. the same model with no retrieval | BANKING77 test queries | Citation accuracy (cited entries are relevant) on all 3,080; faithfulness (every claim is supported by a cited entry) and helpfulness, rated by hand on a sample of 100 |
+| Grounded replies | Replies from the top three entries vs. the same model with no retrieval | BANKING77 test queries | Citation accuracy (cited entries are relevant) on all 3,080; faithfulness (every claim is supported by a cited entry) and helpfulness, rated by hand on a sample of 30: 20 answered gold items and 10 near-miss answers (given without the right entry) |
 | Hand-off to a human | Retrieval-confidence threshold, tuned on the validation split | BANKING77-OOS | Hand-off precision, recall and F1; accuracy on in-scope queries |
 
 For the hand-off test, the classifier is trained on the 50 in-scope intents only, and the FAQ entries for the 27 held-out intents are removed from the index, ours and the Bitext entries tagged with them (4 of the 7 mapped intents are held out). Queries from the held-out intents (1,080 in the test split) and general out-of-scope queries (1,000) should then go to a human agent, while the 2,000 in-scope test queries should not.
@@ -192,7 +192,7 @@ The choice was made on the dev set, by a rule fixed before the run: switch from 
 - **Run to run, v1 repeats within a point.** It cites the gold entry in 92.5% of test items (92.9% in the first run) and hands off 73.6% in both runs.
 - **Some Bitext answers name a card brand from the question.** For example, the answer to "my amex ws stolen" says to call American Express customer service, and v1 repeated that. The FAQ builder should drop or reword such entries.
 
-## Status (12/03)
+## Status (12/04)
 
 Setup on Explorer is done, and the data and the generation step have started.
 
@@ -203,16 +203,16 @@ Setup on Explorer is done, and the data and the generation step have started.
 - [ ] FAQ knowledge base: our entries for all 77 intents
 - [x] Add Bitext and BANKING77-OOS to `data/`, and map Bitext intents to BANKING77 (the map is a draft to review)
 - [x] TF-IDF + Logistic Regression on BANKING77 (test accuracy 0.8899, macro-F1 0.8903; [metrics](results/intent_baseline/metrics.json) and [confusion matrix](results/intent_baseline/confusion_matrix.csv))
-- [ ] DistilBERT fine-tuning
+- [x] DistilBERT fine-tuned on the shared retrieval splits (test accuracy 0.9231, macro-F1 0.9230; [metrics](results/intent_distilbert/metrics.json)); dev and test top-5 predictions exported for the intent filter (12/03)
 - [x] Unfiltered BM25, MiniLM and Qwen retrieval: data preparation, persistent indexes, query CLI and dev evaluation (12/02; see below)
 - [x] BGE reranking and optional predicted-intent filtering interface; paired covered-dev reranking experiment (12/03; see below)
 - [ ] Filtered experiments with real, leakage-free classifier predictions; complete FAQ coverage and calibrated hand-off
 - [x] Grounded reply generation, first version: JSON output with checked citations, hand-off, and a smoke test that passes on an H200
 - [x] Sentence-by-sentence citations: in the smoke test, every sentence that states a fact cites its entry
 - [x] Generation test set (840 items) and first batch evaluation (11/30)
-- [ ] **Waiting (11/30):** hand ratings (faithfulness, helpfulness) of the 100 replies in [results/gen_eval/2026-11-30_job12254638/handrate.csv](results/gen_eval/2026-11-30_job12254638/handrate.csv), by the team (prompt v1, still the one in use)
+- [ ] **Waiting (12/04):** hand ratings of the 30 replies in [results/gen_eval/2026-11-30_job12254638/handrate.csv](results/gen_eval/2026-11-30_job12254638/handrate.csv), by the team (prompt v1, still the one in use): faithfulness and helpfulness for 20 answered gold items, and for 10 near-miss answers whether the reply is still acceptable or should have handed off. Cut from 100 on 12/04; hand annotation is not required by the course
 - [x] Tried two stricter prompts against near-miss answers (11/30): both trade answers for hand-offs, so v1 stays (see Prompt comparison)
-- [ ] Decide how to judge near-miss answers: label which other intents' entries are acceptable for each query intent, or rate them by hand
+- [ ] Decide how to judge near-miss answers: the 10 near-miss rows in the hand-rating sheet give a first read
 - [ ] Reply and hand-off evaluation
 - [ ] End-to-end demo UI with citation links
 - [ ] Later, optional: faster Qwen replies with its multi-token prediction layer (`MTP=2`)

@@ -14,9 +14,10 @@ Runs every item through assistant.generate against a running Qwen server and rep
 
 "Answers" are replies that aren't handed off (`Reply.handoff`), which is what the pipeline acts on.
 
-Writes replies.jsonl (every item with its reply), summary.json, and handrate.csv: a sample of answered gold items with
-the entries' text, for rating faithfulness and helpfulness by hand. The sample is drawn in a fixed order of items, so
-runs with different prompts mostly sample the same items. Needs pandas (the rag env) for the entries.
+Writes replies.jsonl (every item with its reply), summary.json, and handrate.csv: 30 answered items with the entries'
+text for rating by hand, 20 gold items (faithfulness, helpfulness) and 10 no_gold items (are near-miss answers still
+acceptable?), spread evenly over the intents. The sample is drawn in a fixed order of items, so runs with different
+prompts mostly sample the same items. Needs pandas (the rag env) for the entries.
 
     # on Explorer, as a batch job (starts Qwen, runs this, stops); results in /scratch/$USER/cs6120/run/gen_eval_<job>/
     RUN_CMD='python scripts/eval_generation.py' bash slurm/submit_qwen.sh h200 run
@@ -119,18 +120,38 @@ def summarize(recs: list[dict], wall: float) -> dict:
     return out
 
 
-def write_handrate(path: Path, recs: list[dict], entries: dict, n: int, seed: int) -> int:
-    gold = sorted((r for r in recs if r["condition"] == "gold"), key=lambda r: r["item"])
-    random.Random(seed).shuffle(gold)                    # a fixed order, then the first n that were answered
-    sample = sorted([r for r in gold if "error" not in r and not r["handoff"]][:n], key=lambda r: r["item"])
+def pick_answered(recs: list[dict], n: int, seed: int) -> list[dict]:
+    """n answered items spread evenly over the query intents: a fixed shuffle, then one per intent in turn."""
+    order = sorted(recs, key=lambda r: r["item"])
+    random.Random(seed).shuffle(order)
+    queues = defaultdict(list)
+    for r in order:
+        if "error" not in r and not r["handoff"]:
+            queues[r["intent"]].append(r)
+    queues = [queues[i] for i in sorted(queues)]
+    picked = []
+    while len(picked) < n and any(queues):
+        for q in queues:
+            if q and len(picked) < n:
+                picked.append(q.pop(0))
+    return sorted(picked, key=lambda r: r["item"])
+
+
+def write_handrate(path: Path, recs: list[dict], entries: dict, n_gold: int, n_no_gold: int, seed: int) -> int:
+    """A small sheet for rating by hand: answered gold items (faithfulness, helpfulness) and answered no_gold items,
+    the near-miss answers given without the right entry (is the answer still acceptable, or should it hand off?)."""
+    sample = (pick_answered([r for r in recs if r["condition"] == "gold"], n_gold, seed)
+              + pick_answered([r for r in recs if r["condition"] == "no_gold"], n_no_gold, seed))
     with open(path, "w", encoding="utf-8-sig", newline="") as f:          # -sig: Excel opens it as UTF-8
         w = csv.writer(f)
-        w.writerow(["item", "intent", "query", "reply", "entries",
-                    "faithful (1 = every claim is in the entry it cites)", "helpful (1-5)", "notes"])
+        w.writerow(["item", "condition", "intent", "query", "reply", "entries",
+                    "faithful (1 = every claim is in the entry it cites)", "helpful (1-5)",
+                    "should have handed off (y/n)", "notes"])
         for r in sample:
-            shown = "\n\n".join(f"[{k}] {i}\nQ: {entries[i]['question']}\nA: {entries[i]['answer']}"
-                                for k, i in enumerate(r["entry_ids"], 1))
-            w.writerow([r["item"], r["intent"], r["query"], r["reply"], shown, "", "", ""])
+            shown = "\n\n".join(f"[{k}] {i} ({intent}{', gold' if i in r['gold_ids'] else ''})\n"
+                                f"Q: {entries[i]['question']}\nA: {entries[i]['answer']}"
+                                for k, (i, intent) in enumerate(zip(r["entry_ids"], r["entry_intents"]), 1))
+            w.writerow([r["item"], r["condition"], r["intent"], r["query"], r["reply"], shown, "", "", "", ""])
     return len(sample)
 
 
@@ -144,7 +165,9 @@ def main() -> int:
                     help="default: gen_eval_<job>_<items file>_<prompt> in $QWEN_RUN_DIR")
     ap.add_argument("--workers", type=int, default=48, help="requests in flight at once")
     ap.add_argument("--limit", type=int, help="only the first N items (they alternate between conditions)")
-    ap.add_argument("--handrate", type=int, default=100, help="answered gold items to sample for rating by hand")
+    ap.add_argument("--handrate", type=int, default=20, help="answered gold items to sample for rating by hand")
+    ap.add_argument("--handrate-no-gold", type=int, default=10,
+                    help="answered no_gold items (near-miss answers) to sample for rating by hand")
     args = ap.parse_args()
     out_dir = args.out_dir or (os.environ.get("QWEN_RUN_DIR") and Path(os.environ["QWEN_RUN_DIR"]) /
                                f"gen_eval_{os.environ.get('QWEN_JOB', 'local')}_{args.items.stem}_{args.prompt}")
@@ -192,7 +215,7 @@ def main() -> int:
         "grounded_prompt_sha1": hashlib.sha1(gen.PROMPTS[args.prompt].encode()).hexdigest()[:12],
         "closed_book_prompt_sha1": hashlib.sha1(gen.CLOSED_BOOK_SYSTEM.encode()).hexdigest()[:12]}
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    n_rate = write_handrate(out_dir / "handrate.csv", recs, entries, args.handrate, seed=0)
+    n_rate = write_handrate(out_dir / "handrate.csv", recs, entries, args.handrate, args.handrate_no_gold, seed=0)
 
     a, g, ng, cb = summary["all"], summary["gold"], summary["no_gold"], summary["closed_book"]
     print(f"\nall: {a['items']} items in {a['wall_s']} s ({a['tokens_per_s']} tokens/s); failed {a['failed_requests']}, "
