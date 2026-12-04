@@ -416,7 +416,36 @@ Everything runs as SLURM jobs from the repo root on Explorer. Large files live i
 | 5. Generation smoke test | `RUN_CMD='python scripts/smoke_generate.py' bash slurm/submit_qwen.sh h200 run` | H200 (`gpu-short`), ~5 min once compiled | Starts Qwen, checks grounded replies (JSON, citations, hand-off) and a burst of 32, stops |
 | 6. Generation evaluation | `RUN_CMD='python scripts/eval_generation.py' bash slurm/submit_qwen.sh h200 run` | H200 (`gpu-short`), ~7 min | Starts Qwen, generates replies for the 840 test items, writes `replies.jsonl`, `summary.json` and `handrate.csv` to `/scratch/$USER/cs6120/run/gen_eval_<job>_items_v1/`, stops. Add `--items data/gen_eval/dev.jsonl` for the dev set, or `--prompt v2` for another prompt version |
 
+The full pipeline (12/04) adds these steps, in order:
+
+| Step | Command | Runs on | What it does |
+|---|---|---|---|
+| 7. Core FAQ | `RUN_CMD='python scripts/build_core_faq.py --train <prepared data>/train.jsonl' bash slurm/submit_qwen.sh h200 run` | H200, ~20 min | Qwen drafts 4 entries for each of the 77 intents from a fixed policy sheet; the result is committed as `data/core_faq/` |
+| 8. Retrieval suite | `sbatch slurm/retrieval_suite.slurm` | H200, ~1 h | Data with the core FAQ; TF-IDF and DistilBERT on the shared split; BM25, MiniLM and Qwen indexes; 10 dev configurations compared |
+| 9. Hand-off and test | `sbatch slurm/handoff_suite.slurm` | H200, ~1 h | BANKING77-OOS thresholds (50-intent classifier, FAQ without the 27 held-out intents); frozen test-split retrieval |
+| 10. End-to-end evaluation | `RUN_CMD='python scripts/eval_end_to_end.py --retrieved ... --faq ...' bash slurm/submit_qwen.sh h200 run` | H200, ~1.5 h | Grounded and closed-book replies for all 3,080 test queries, the LLM as a second hand-off guard, the LLM faithfulness judge |
+| 11. Demo | `sbatch slurm/demo_apptainer.slurm` | H200, 2 h (or `--partition=gpu --time=08:00:00`) | Runs the Docker images with Apptainer: vLLM serves Qwen, the app serves the UI on port 7860; the log prints the SSH tunnel command |
+
 For an A100 80GB instead, use `a100` in place of `h200`.
+
+## Docker
+
+The app (classifier, retrieval, reranker, UI and API) is one image, `ghcr.io/usp787/cs6120-assistant`, built from the [Dockerfile](Dockerfile) by a [GitHub Actions workflow](.github/workflows/docker.yml); the LLM runs in the official `vllm/vllm-openai:v0.19.1` image. On a machine with an NVIDIA GPU of 80 GB or more:
+
+```bash
+QWEN_API_KEY=any-secret docker compose up      # then open http://localhost:7860
+```
+
+On first start, [docker/entrypoint.sh](docker/entrypoint.sh) downloads the models from Hugging Face, builds the FAQ snapshot and the Qwen3-Embedding index, and fine-tunes the intent classifier, all into the `assets` volume; vLLM downloads Qwen 3.8 27B (56 GB) into `hf-cache`. Later starts reuse both. The app container alone can point at any OpenAI-compatible server running the model:
+
+```bash
+docker run --gpus all -p 7860:7860 -v assets:/assets -e QWEN_BASE_URL=http://<host>:8000/v1 \
+  -e QWEN_API_KEY=... -e QWEN_MODEL=qwen3.8-27b ghcr.io/usp787/cs6120-assistant:latest
+```
+
+Explorer has no Docker, but Apptainer runs the same images (`apptainer pull docker://...`); `slurm/demo_apptainer.slurm` does this (step 11).
+
+The demo's routes: `/` is the UI, where every citation [n] links to `/faq/<id>`, the entry's page (question, full answer, source, intents, and the scores it got for that query); `POST /api/answer` with `{"query": "..."}` returns the whole pipeline result as JSON; `/health`.
 
 **`run` mode works for any batch job that needs Qwen**, such as generating replies for evaluation: it starts the server, runs the shell command in `RUN_CMD` from the repo root, and stops. The command runs with the rag env's `python` and finds the server through `QWEN_ENDPOINT`; results go in `QWEN_RUN_DIR` (`/scratch/$USER/cs6120/run`).
 
