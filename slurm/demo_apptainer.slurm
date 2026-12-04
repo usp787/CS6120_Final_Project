@@ -15,7 +15,7 @@
 #   sbatch slurm/demo_apptainer.slurm                                   # 2 h in gpu-short
 #   sbatch --partition=gpu --time=08:00:00 slurm/demo_apptainer.slurm   # a longer session
 # The log prints the SSH tunnel command for a laptop browser. Knobs: APP_IMAGE, VLLM_IMAGE, PULL=1 (re-pull images),
-# STARTUP_MIN (75). Pull the images first with slurm/pull_images.slurm (CPU), or this job spends GPU time on it.
+# STARTUP_MIN (75), DEMO_TEST=1 (stop after the checks). Pull the images first with slurm/pull_images.slurm (CPU), or this job spends GPU time on it.
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:?Submit this job from the repository root}"
 ROOT=/scratch/$USER/cs6120
@@ -82,5 +82,11 @@ done
 echo "demo ready after $(( $(date +%s) - T0 )) s: http://$(hostname -s):$APP_PORT"
 curl -sf --noproxy '*' -X POST -H 'Content-Type: application/json' -d '{"query": "The ATM swallowed my card, what do I do?"}' \
   "http://127.0.0.1:$APP_PORT/api/answer" | head -c 600; echo
+if [ "${DEMO_TEST:-0}" = 1 ]; then   # a start-up test: check the FAQ page and an out-of-scope question too, then stop
+  curl -sf --noproxy '*' -o /dev/null -w 'faq page: HTTP %{http_code}\n' "http://127.0.0.1:$APP_PORT/faq/core-card_swallowed-1"
+  curl -sf --noproxy '*' -X POST -H 'Content-Type: application/json' -d '{"query": "What is the weather in Boston tomorrow?"}' \
+    "http://127.0.0.1:$APP_PORT/api/answer" | head -c 400; echo
+  echo "DEMO_TEST passed $(date -Is)"; exit 0
+fi
 echo "From your laptop:  ssh -N -L $APP_PORT:$(hostname -s):$APP_PORT explorer   then open http://localhost:$APP_PORT"
 wait "$APP_PID"
