@@ -11,7 +11,8 @@
 # Submit from the repository root after preparing data (README, Unfiltered retrieval).
 # TASK=build BACKEND=qwen sbatch slurm/retrieval.slurm
 # TASK=eval BACKEND=qwen sbatch slurm/retrieval.slurm
-# DATA_DIR, INDEX_DIR, RESULT_DIR and RETRIEVAL_BATCH_SIZE can override the defaults.
+# DATA_DIR, INDEX_DIR, RESULT_DIR, RETRIEVAL_BATCH_SIZE and SPLIT (dev; test once the configuration is frozen)
+# can override the defaults.
 # For stage 2: TASK=eval RERANK=1 QUERY_SCOPE=covered BACKEND=qwen sbatch slurm/retrieval.slurm
 # Predicted filtering: FILTER_MODE=predicted PREDICTIONS_FILE=/path/to/dev_predictions.json
 # This job uses the existing rag env and local embedding weights; it never starts an LLM.
@@ -25,7 +26,8 @@ TASK=${TASK:-build}
 BACKEND=${BACKEND:-qwen}
 DATA_DIR=${DATA_DIR:-$ROOT/retrieval/data}
 INDEX_DIR=${INDEX_DIR:-$ROOT/retrieval/indexes/$BACKEND}
-RESULT_DIR=${RESULT_DIR:-$ROOT/retrieval/results/${BACKEND}_dev_${SLURM_JOB_ID}}
+SPLIT=${SPLIT:-dev}
+RESULT_DIR=${RESULT_DIR:-$ROOT/retrieval/results/${BACKEND}_${SPLIT}_${SLURM_JOB_ID}}
 RETRIEVAL_BATCH_SIZE=${RETRIEVAL_BATCH_SIZE:-32}
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-4}
@@ -57,7 +59,7 @@ case "$TASK" in
     if [ "${FILTER_MODE:-none}" = predicted ]; then
       EVAL_ARGS+=(--predictions "${PREDICTIONS_FILE:?Set PREDICTIONS_FILE for predicted filtering}")
     fi
-    "$RAG_PY" scripts/eval_retrieval.py --index "$INDEX_DIR" --data "$DATA_DIR" --out "$RESULT_DIR" --split dev \
+    "$RAG_PY" scripts/eval_retrieval.py --index "$INDEX_DIR" --data "$DATA_DIR" --out "$RESULT_DIR" --split "$SPLIT" \
       --device cuda --batch-size "$RETRIEVAL_BATCH_SIZE" --offline "${MODEL_ARGS[@]}" "${EVAL_ARGS[@]}"
     ;;
   *) echo "TASK must be build or eval" >&2; exit 1 ;;
