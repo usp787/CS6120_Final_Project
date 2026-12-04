@@ -15,6 +15,9 @@ RUN pip install torch==2.10.0
 WORKDIR /app
 COPY requirements-app.txt .
 RUN pip install -r requirements-app.txt
+# Fail the build, not the demo, if a dependency release breaks the web stack
+COPY docker/check_web.py /tmp/check_web.py
+RUN GRADIO_ANALYTICS_ENABLED=False python /tmp/check_web.py && rm /tmp/check_web.py
 COPY assistant/ assistant/
 COPY app/ app/
 COPY configs/ configs/

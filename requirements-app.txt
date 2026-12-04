@@ -12,4 +12,6 @@ numpy>=2.0
 huggingface_hub>=0.30
 gradio>=5.0
 fastapi>=0.110
+# 1.46.0 breaks FastAPI 0.165.1's built-in telemetry: every request returns 500 (2026-12-04; docker/check_web.py)
+opentelemetry-api<1.46
 uvicorn>=0.29

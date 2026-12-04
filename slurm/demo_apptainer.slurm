@@ -15,7 +15,7 @@
 #   sbatch slurm/demo_apptainer.slurm                                   # 2 h in gpu-short
 #   sbatch --partition=gpu --time=08:00:00 slurm/demo_apptainer.slurm   # a longer session
 # The log prints the SSH tunnel command for a laptop browser. Knobs: APP_IMAGE, VLLM_IMAGE, PULL=1 (re-pull images),
-# STARTUP_MIN (75), DEMO_TEST=1 (stop after the checks). Pull the images first with slurm/pull_images.slurm (CPU), or this job spends GPU time on it.
+# STARTUP_MIN (75), DEMO_TEST=1 (stop after the checks), STAGE=0 (run the images from /scratch). Pull the images first with slurm/pull_images.slurm (CPU), or this job spends GPU time on it.
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:?Submit this job from the repository root}"
 ROOT=/scratch/$USER/cs6120
@@ -38,21 +38,32 @@ pull() {  # name image
 }
 pull app "$APP_IMAGE"
 pull vllm "$VLLM_IMAGE"
+cleanup() { rm -f "$EP"; kill ${VLLM_PID:-} ${APP_PID:-} 2>/dev/null || true; rm -rf "$APPTAINER_TMPDIR"; }
+trap cleanup EXIT
+trap 'exit 143' TERM INT
+
+# Run the images from the node's local disk. Run from /scratch on 2026-12-04, the vLLM image needed 11 min before its
+# first log line (Python imports are many small reads through squashfuse) while the GPU sat idle, and Research
+# Computing's idle-GPU monitor warns at 15 min. Copying the 13 GB of images is one sequential read. STAGE=0 skips it.
+SIF=$CT
+if [ "${STAGE:-1}" = 1 ] && [ "$(df -P -BG "$APPTAINER_TMPDIR" | awk 'NR == 2 {print $4 + 0}')" -gt 40 ]; then
+  T0=$(date +%s); mkdir -p "$APPTAINER_TMPDIR/sif"
+  if cp "$CT/vllm.sif" "$CT/app.sif" "$APPTAINER_TMPDIR/sif/"; then
+    SIF=$APPTAINER_TMPDIR/sif; echo "images copied to local disk in $(( $(date +%s) - T0 )) s"
+  fi
+fi
 
 PORT=$(python3 -c 'import socket; s = socket.socket(); s.bind(("", 0)); print(s.getsockname()[1]); s.close()')
 KEY=$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')
 apptainer exec --nv --bind /scratch \
   --env VLLM_API_KEY="$KEY",VLLM_NO_USAGE_STATS=1,HF_HUB_OFFLINE=1,VLLM_CACHE_ROOT=$ROOT/cache/vllm_container \
   --env TRITON_CACHE_DIR=$ROOT/cache/vllm_container/triton,XDG_CACHE_HOME=$ROOT/cache/vllm_container/xdg \
-  "$CT/vllm.sif" vllm serve "$ROOT/models/Qwen3.8-27B" --served-model-name qwen3.8-27b --language-model-only \
+  "$SIF/vllm.sif" vllm serve "$ROOT/models/Qwen3.8-27B" --served-model-name qwen3.8-27b --language-model-only \
   --host 0.0.0.0 --port "$PORT" --dtype bfloat16 --max-model-len 16384 --gpu-memory-utilization 0.80 \
   --reasoning-parser qwen3 --default-chat-template-kwargs '{"enable_thinking": false}' \
   --override-generation-config '{"temperature": 0.7, "top_p": 0.8, "top_k": 20, "min_p": 0.0}' \
   --no-enable-prefix-caching > "$RUN/vllm_container_$JOB.log" 2>&1 &
 VLLM_PID=$!
-cleanup() { rm -f "$EP"; kill "$VLLM_PID" ${APP_PID:-} 2>/dev/null || true; rm -rf "$APPTAINER_TMPDIR"; }
-trap cleanup EXIT
-trap 'exit 143' TERM INT
 T0=$(date +%s)
 until curl -sf --noproxy '*' "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; do
   kill -0 "$VLLM_PID" 2>/dev/null || { echo "FAIL: vLLM exited; end of its log:"; tail -n 40 "$RUN/vllm_container_$JOB.log"; exit 1; }
@@ -71,7 +82,7 @@ apptainer exec --nv --bind /scratch \
   --env EMBED_MODEL=$ROOT/models/Qwen3-Embedding-0.6B,RERANK_MODEL=$ROOT/models/bge-reranker-v2-m3 \
   --env DISTILBERT=$ROOT/models/distilbert-base-uncased,GRADIO_ANALYTICS_ENABLED=False \
   --env PIPELINE_CONFIG="$PWD/configs/pipeline.json" \
-  "$CT/app.sif" /entrypoint.sh demo > "$RUN/demo_app_$JOB.log" 2>&1 &
+  "$SIF/app.sif" /entrypoint.sh demo > "$RUN/demo_app_$JOB.log" 2>&1 &
 APP_PID=$!
 T0=$(date +%s)
 until curl -sf --noproxy '*' "http://127.0.0.1:$APP_PORT/health" >/dev/null 2>&1; do
