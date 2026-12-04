@@ -1,0 +1,28 @@
+{
+  "model": "TF-IDF + Logistic Regression",
+  "tfidf": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "sublinear_tf": true
+  },
+  "logistic_regression": {
+    "C": 4.0,
+    "max_iter": 1000
+  },
+  "scikit_learn_version": "1.9.1",
+  "train_split": "shared retrieval train split",
+  "train_examples": 7999,
+  "dev_examples": 1997,
+  "dev_accuracy": 0.8833249874812218,
+  "dev_macro_f1": 0.8789859352498943,
+  "test_examples": 3080,
+  "test_accuracy": 0.8801948051948052,
+  "test_macro_f1": 0.8807232835295352,
+  "split_sha256": {
+    "train": "4befc08a5d7123e2be5f9f787d21cb61e9805103c0b7a868c480fc7d22e52844",
+    "dev": "1ec6a7b899beb674eadc410cc6643e0baa325ddd111d9c1b2b999af5b92f55e2",
+    "test": "822ef2fc1ee8da28ca051337df54d754da0412f7a511c2c38993488a2ec2a4ad"
+  }
+}

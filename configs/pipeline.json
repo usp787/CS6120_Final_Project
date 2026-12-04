@@ -5,7 +5,7 @@
   "rerank": true,
   "top_k": 3,
   "candidate_k": 50,
-  "selection": "pending: the dev configuration with the highest MRR@10 among non-oracle runs (slurm/retrieval_suite.slurm)",
+  "selection": "qwen_bert_rerank: the highest dev MRR@10 (0.8488) among the 9 non-oracle configurations, by the rule fixed before the run (results/retrieval/2026-12-04_dev_job12403842)",
   "handoff": {
     "min_classifier_confidence": null,
     "min_reranker_score": null,

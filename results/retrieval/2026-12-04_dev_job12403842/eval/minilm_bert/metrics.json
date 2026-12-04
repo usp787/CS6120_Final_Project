@@ -1,0 +1,169 @@
+{
+  "backend": "minilm",
+  "split": "dev",
+  "limit": null,
+  "query_scope": "all",
+  "full_split_queries": 1997,
+  "selected_query_ids_sha256": "f37d17e4271b440973e67118bfba4966b09912c92a89c33de6e28586ad29ad42",
+  "filter_mode": "predicted",
+  "filter_configuration": {
+    "mode": "predicted",
+    "top_k": 3,
+    "min_confidence": 0.0,
+    "fallback": "unfiltered",
+    "include_untagged": false,
+    "oracle_is_diagnostic": false
+  },
+  "filter_counts": {
+    "applied": 1997,
+    "handoffs": 0
+  },
+  "prediction_metadata": {
+    "model_id": "distilbert-banking77-seed6120-epoch5",
+    "file_sha256": "30c8dab672974cb73be6cc842a5c3243397a4eda62b0fcdee4d4967bc7b00c5c",
+    "query_file_sha256": "1ec6a7b899beb674eadc410cc6643e0baa325ddd111d9c1b2b999af5b92f55e2",
+    "train_query_file_sha256": "4befc08a5d7123e2be5f9f787d21cb61e9805103c0b7a868c480fc7d22e52844",
+    "training_provenance": "Exporter-declared training split; not independently audited"
+  },
+  "oracle_is_diagnostic": false,
+  "reranker": {
+    "enabled": false
+  },
+  "kb_version": "8f48eb73ccba49747ee065fb235b22f46c40e5fd3156190d8adf20ddd94363bb",
+  "corpus_entries": 22124,
+  "candidate_k": 50,
+  "metrics": {
+    "queries": 1997,
+    "queries_with_relevant_faq": 1997,
+    "queries_without_relevant_faq": 0,
+    "coverage": 1.0,
+    "all_queries": {
+      "hit@1": 0.7165748622934401,
+      "hit@3": 0.9073610415623435,
+      "hit@10": 0.9589384076114171,
+      "hit@50": 0.9644466700050075,
+      "mrr@10": 0.813747605535287
+    },
+    "covered_queries": {
+      "hit@1": 0.7165748622934401,
+      "recall@1": 0.1590847494245085,
+      "hit@3": 0.9073610415623435,
+      "recall@3": 0.3955029949185803,
+      "hit@10": 0.9589384076114171,
+      "recall@10": 0.7935256960703675,
+      "hit@50": 0.9644466700050075,
+      "recall@50": 0.8573936935373256,
+      "mrr@10": 0.813747605535287
+    }
+  },
+  "initial_retrieval_metrics": {
+    "queries": 1997,
+    "queries_with_relevant_faq": 1997,
+    "queries_without_relevant_faq": 0,
+    "coverage": 1.0,
+    "all_queries": {
+      "hit@1": 0.7165748622934401,
+      "hit@3": 0.9073610415623435,
+      "hit@10": 0.9589384076114171,
+      "hit@50": 0.9644466700050075,
+      "mrr@10": 0.813747605535287
+    },
+    "covered_queries": {
+      "hit@1": 0.7165748622934401,
+      "recall@1": 0.1590847494245085,
+      "hit@3": 0.9073610415623435,
+      "recall@3": 0.3955029949185803,
+      "hit@10": 0.9589384076114171,
+      "recall@10": 0.7935256960703675,
+      "hit@50": 0.9644466700050075,
+      "recall@50": 0.8573936935373256,
+      "mrr@10": 0.813747605535287
+    }
+  },
+  "relevance_rule": "query.intent in entry.intents; a label proxy, not human answerability",
+  "timing": {
+    "device": "cuda:0",
+    "batch_size": 32,
+    "search_seconds": 0.8,
+    "queries_per_second": 2495.3220445404695,
+    "note": "Warm batched throughput including reranking; excludes load/warm-up/output I/O. Not p95 latency."
+  },
+  "index_manifest_sha256": "c4dde4335e2c3a57c1696dae91379e6d32620132f5489a3b9a44853b99b8130e",
+  "data_manifest_sha256": "993b68a7f69a08b055a011ddd3226895c2515df125d1f1440e2556127a9a7efd",
+  "query_file_sha256": "1ec6a7b899beb674eadc410cc6643e0baa325ddd111d9c1b2b999af5b92f55e2",
+  "runtime_packages": {
+    "numpy": "2.5.5",
+    "faiss-cpu": "1.16.0",
+    "torch": "2.10.0",
+    "transformers": "5.24.0",
+    "sentence-transformers": "6.3.0",
+    "huggingface-hub": "2.4.0"
+  },
+  "faiss_isolated_process": false,
+  "index_configuration": {
+    "schema_version": 1,
+    "kind": "retrieval_index",
+    "backend": "minilm",
+    "filter_mode": "none",
+    "kb_version": "8f48eb73ccba49747ee065fb235b22f46c40e5fd3156190d8adf20ddd94363bb",
+    "n_entries": 22124,
+    "document_text": "question",
+    "config": {
+      "schema_version": 1,
+      "document_text": "question",
+      "candidate_k": 50,
+      "top_k": 3,
+      "batch_size": 32,
+      "max_seq_length": 256,
+      "bm25": {
+        "k1": 1.5,
+        "b": 0.75
+      },
+      "models": {
+        "minilm": {
+          "repo_id": "sentence-transformers/all-MiniLM-L6-v2",
+          "dimension": 384,
+          "query_prompt_name": null
+        },
+        "qwen": {
+          "repo_id": "Qwen/Qwen3-Embedding-0.6B",
+          "dimension": 1024,
+          "query_prompt_name": "query"
+        }
+      }
+    },
+    "source_data_manifest_sha256": "993b68a7f69a08b055a011ddd3226895c2515df125d1f1440e2556127a9a7efd",
+    "score_type": "cosine",
+    "model": {
+      "kind": "local",
+      "path": "/scratch/zha.j/cs6120/models/all-MiniLM-L6-v2",
+      "repo_id": "sentence-transformers/all-MiniLM-L6-v2",
+      "fingerprint": "ef48a353b473d18ce459dca015db486295f5d544ea504186ac97586bfb7b6b10"
+    },
+    "dimension": 384,
+    "query_prompt": "",
+    "normalized": true,
+    "dtype": "float32",
+    "device": "cuda:0",
+    "packages": {
+      "numpy": "2.5.5",
+      "faiss-cpu": "1.16.0",
+      "torch": "2.10.0",
+      "transformers": "5.24.0",
+      "sentence-transformers": "6.3.0",
+      "huggingface-hub": "2.4.0"
+    },
+    "build_seconds": 103.481,
+    "implementation_sha256": {
+      "assistant/retrieval_backends.py": "4e4662d177b2429078e6701acbaae7584649f61a4afb2b08a9b26c69e6ee0aa1",
+      "assistant/retrieval_data.py": "365a52cd788b91076f8a300949878209fb71cf0dd0ee3996dee906f32f9d6141",
+      "assistant/faiss_worker.py": "7407cb97e09df4c04f1a1b14f58def11ca68b34c3c8b99b39b94c87a4c65647f"
+    },
+    "files": {
+      "faq.jsonl": "8f48eb73ccba49747ee065fb235b22f46c40e5fd3156190d8adf20ddd94363bb",
+      "row_ids.json": "c32c05a3ecec0d18ea9562f7c2dccc406d9694372fcb71eade014b05a6633c15",
+      "index.faiss": "e71d9760178e7347de83b3de55c3561bca9fb895682d75746ec1e0a1e7545b58",
+      "embeddings.npy": "62ad728f6d9f76dcd5328f2c1a485d79634e4b911e1093282ac7c07946dfd2bc"
+    }
+  }
+}
