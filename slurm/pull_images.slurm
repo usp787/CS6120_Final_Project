@@ -12,11 +12,11 @@
 # Unpacking a multi-GB image into /scratch took over an hour on 2026-12-04 (many small files on a busy filesystem), so
 # the pulls unpack on the node's local /tmp and only the finished .sif files are written to /scratch. The demo job
 # unpacks vllm.sif to its own local disk (about 30 s), so no sandbox is kept on /scratch.
-# Knobs: APP_IMAGE, VLLM_IMAGE, ONLY (app or vllm).
+# Knobs: APP_IMAGE, VLLM_IMAGE, ONLY (app or vllm), CT_DIR (another folder, e.g. for slurm/test_cold_setup.slurm).
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:?Submit this job from the repository root}"
 ROOT=/scratch/$USER/cs6120
-CT=$ROOT/containers
+CT=${CT_DIR:-$ROOT/containers}
 APP_IMAGE=${APP_IMAGE:-docker://ghcr.io/usp787/cs6120-assistant:latest}
 VLLM_IMAGE=${VLLM_IMAGE:-docker://vllm/vllm-openai:v0.19.1}
 export APPTAINER_CACHEDIR=$ROOT/apptainer_cache
@@ -38,8 +38,11 @@ for item in "app $APP_IMAGE" "vllm $VLLM_IMAGE"; do
   rm -f "$APPTAINER_TMPDIR/$1.sif"
 done
 ls -lh "$CT"
-[ -f "$CT/app.sif" ] && apptainer exec "$CT/app.sif" python -c \
-  "import torch, gradio, faiss, transformers; print('app:', torch.__version__, gradio.__version__, transformers.__version__)"
+if [ -f "$CT/app.sif" ]; then
+  apptainer inspect "$CT/app.sif" | grep -E 'image\.(revision|created)' || true   # the commit the image was built from
+  apptainer exec "$CT/app.sif" python -c \
+    "import torch, gradio, faiss, transformers; print('app:', torch.__version__, gradio.__version__, transformers.__version__)"
+fi
 if [ -f "$CT/vllm.sif" ]; then
   apptainer exec --env PYTHONNOUSERSITE=1,PYTHONPATH= "$CT/vllm.sif" python3 -c \
     "import vllm, torch; print('vLLM', vllm.__version__, vllm.__file__); print('PyTorch', torch.__version__, 'CUDA', torch.version.cuda, torch.__file__)"
