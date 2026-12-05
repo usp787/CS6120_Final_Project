@@ -65,7 +65,8 @@ if [ "${SANDBOX:-1}" = 1 ] && command -v unsquashfs >/dev/null && [ -n "$OFF" ] 
   if dd if="$CT/vllm.sif" of="$APPTAINER_TMPDIR/vllm.sqfs" bs=16M iflag=skip_bytes skip="$OFF" status=none \
      && unsquashfs -no-xattrs -p "${SLURM_CPUS_PER_TASK:-8}" -r -f -d "$SB" "$APPTAINER_TMPDIR/vllm.sqfs" \
           '^(.{0}[^d]|.{1}[^e]|.{2}[^v]|.{3}[^\x2f]).*$' > "$APPTAINER_TMPDIR/unsquashfs.log" 2>&1 \
-     && mkdir -p "$SB/dev" && [ -x "$SB/usr/bin/python3" ]; then
+     && mkdir -p "$SB/dev" && [ -d "$SB/.singularity.d" ] && [ -L "$SB/usr/bin/python3" ]; then
+    # (usr/bin/python3 is an absolute link to /etc/alternatives/python3, which only resolves inside the container)
     VLLM_IMG=$SB; echo "vLLM sandbox unpacked to local disk in $(( $(date +%s) - T0 )) s"
   else
     echo "WARN: local unpack failed, using the .sif; end of the unsquashfs log:"; tail -n 5 "$APPTAINER_TMPDIR/unsquashfs.log" || true
