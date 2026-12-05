@@ -1,0 +1,83 @@
+{
+  "config": {
+    "model": "qwen3.8-27b",
+    "prompt": "v1",
+    "sampling": {
+      "temperature": 0.7,
+      "top_p": 0.8,
+      "top_k": 20
+    },
+    "thresholds": {
+      "min_classifier_confidence": 0.7364325091800562,
+      "min_reranker_score": -3.540457053184509,
+      "rule": "either",
+      "from": "/scratch/zha.j/cs6120/run/handoff_suite_12409066/handoff/thresholds.json"
+    },
+    "retrieved": "/scratch/zha.j/cs6120/retrieval/stage_full/banking77_test.jsonl",
+    "oos_retrieved": "/scratch/zha.j/cs6120/retrieval/stage_full/oos_test.jsonl"
+  },
+  "grounded": {
+    "n": 3080,
+    "answered": 0.8331,
+    "handoff_reasons": {
+      "low_classifier_confidence": 321,
+      "llm_not_answerable": 113,
+      "low_reranker_score": 80
+    },
+    "llm_only_answered": 0.9438,
+    "retrieval_top3_relevant": 0.9253,
+    "answers_citing_a_relevant_entry": 0.9528,
+    "answers_citing_only_relevant_entries": 0.599,
+    "citation_precision": 0.7637,
+    "answers_with_uncited_factual_sentence": 0.0148,
+    "words_mean": 82.5,
+    "latency_s_mean_under_load": 10.74
+  },
+  "closed_book": {
+    "n": 3080,
+    "answered": 0.9123,
+    "words_mean": 68.9
+  },
+  "judge_cited": {
+    "replies": 2566,
+    "failed": 0,
+    "replies_all_cited_sentences_supported": 0.9879,
+    "cited_sentences_supported": 0.9975,
+    "cited_sentences": 12535
+  },
+  "judge_kb": {
+    "grounded": {
+      "n": 800,
+      "consistent": 0.72,
+      "unsupported": 0.1425,
+      "contradicts": 0.1375
+    },
+    "closed_book": {
+      "n": 800,
+      "consistent": 0.0275,
+      "unsupported": 0.3613,
+      "contradicts": 0.6112
+    }
+  },
+  "handoff_oos_test": {
+    "n": 4076,
+    "threshold_only": {
+      "handoff_precision": 0.8527,
+      "handoff_recall": 0.8728,
+      "handoff_f1": 0.8627,
+      "recall_id_oos": 0.7574,
+      "recall_ood_oos": 0.997,
+      "in_scope_handed_off": 0.1565,
+      "in_scope_answered_top1_relevant": 0.699
+    },
+    "threshold_then_llm": {
+      "handoff_precision": 0.839,
+      "handoff_recall": 0.896,
+      "handoff_f1": 0.8665,
+      "recall_id_oos": 0.802,
+      "recall_ood_oos": 0.997,
+      "in_scope_handed_off": 0.1785,
+      "in_scope_answered_top1_relevant": 0.684
+    }
+  }
+}
