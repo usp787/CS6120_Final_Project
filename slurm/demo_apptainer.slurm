@@ -15,8 +15,8 @@
 #   sbatch slurm/demo_apptainer.slurm                                   # 2 h in gpu-short
 #   sbatch --partition=gpu --time=08:00:00 slurm/demo_apptainer.slurm   # a longer session
 # The log prints the SSH tunnel command for a laptop browser. Knobs: APP_IMAGE, VLLM_IMAGE, PULL=1 (re-pull images),
-# STARTUP_MIN (75), DEMO_TEST=1 (stop after the checks), SANDBOX=0 (run vLLM from the .sif). Pull the images first
-# with slurm/pull_images.slurm (CPU), or this job spends GPU time on it.
+# STARTUP_MIN (75), DEMO_TEST=1 (stop after the checks), SANDBOX=0 (run vLLM from the .sif instead of unpacking it to
+# local disk). Pull the images first with slurm/pull_images.slurm (CPU), or this job spends GPU time on it.
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:?Submit this job from the repository root}"
 ROOT=/scratch/$USER/cs6120
@@ -39,16 +39,39 @@ pull() {  # name image
 }
 pull app "$APP_IMAGE"
 pull vllm "$VLLM_IMAGE"
-cleanup() { rm -f "$EP"; kill ${VLLM_PID:-} ${APP_PID:-} 2>/dev/null || true; rm -rf "$APPTAINER_TMPDIR"; }
+cleanup() {
+  rm -f "$EP"; kill ${VLLM_PID:-} ${APP_PID:-} 2>/dev/null || true
+  chmod -R u+rwX "$APPTAINER_TMPDIR" 2>/dev/null || true; rm -rf "$APPTAINER_TMPDIR"
+}
 trap cleanup EXIT
 trap 'exit 143' TERM INT
 
-# vLLM runs from the sandbox (the image unpacked into a plain directory by slurm/pull_images.slurm) when there is one.
-# From the .sif, Python reads through squashfuse: on 2026-12-04 vLLM's imports took ~8 min cold (CPU test; 10 min in
-# demo jobs, even with the .sif copied to local disk) while the GPU sat idle, and Research Computing's idle-GPU monitor
-# warns after 15 min. From a sandbox they took 56 s cold. SANDBOX=0 uses the .sif.
+# vLLM runs from a sandbox: the image's file system unpacked into a plain directory on this node's local disk. From
+# the .sif, Python reads through squashfuse: on 2026-12-04 vLLM's imports took ~8 min cold (CPU test; 10 min in demo
+# jobs, even with the .sif copied to local disk) while the GPU sat idle, and Research Computing's idle-GPU monitor
+# warns after 15 min. CPU test 12416052: reading the squashfs partition out of the .sif took 17 s, unsquashfs with 16
+# CPUs 13 s (22 GB), a cold import 47 s. The sandbox can't live on /scratch: creating a file there took ~100 ms that
+# day and the image has 88,068, and apptainer build --sandbox copies the partition first at ~4 MB/s.
+# SANDBOX=0 uses the .sif.
 VLLM_IMG=$CT/vllm.sif
-if [ "${SANDBOX:-1}" = 1 ] && [ -x "$CT/vllm_sandbox/usr/bin/python3" ]; then VLLM_IMG=$CT/vllm_sandbox; fi
+SB=$APPTAINER_TMPDIR/vllm_sandbox
+OFF=$(apptainer sif list "$CT/vllm.sif" | awk -F'|' '/Squashfs/ {split($4, p, "-"); print p[1] + 0; exit}' || true)
+if [ "${SANDBOX:-1}" = 1 ] && command -v unsquashfs >/dev/null && [ -n "$OFF" ] \
+   && [ "$(dd if="$CT/vllm.sif" bs=1 skip="$OFF" count=4 status=none)" = hsqs ] \
+   && [ "$(df -P -BG "$APPTAINER_TMPDIR" | awk 'NR == 2 {print $4 + 0}')" -gt 40 ]; then
+  T0=$(date +%s)
+  # unsquashfs 4.4 here has no -offset, so copy the partition out first (one sequential read). dev/ is left out as
+  # apptainer build --sandbox does: device nodes can't be created without root, and apptainer mounts /dev anyway.
+  if dd if="$CT/vllm.sif" of="$APPTAINER_TMPDIR/vllm.sqfs" bs=16M iflag=skip_bytes skip="$OFF" status=none \
+     && unsquashfs -no-xattrs -p "${SLURM_CPUS_PER_TASK:-8}" -r -f -d "$SB" "$APPTAINER_TMPDIR/vllm.sqfs" \
+          '^(.{0}[^d]|.{1}[^e]|.{2}[^v]|.{3}[^\x2f]).*$' > "$APPTAINER_TMPDIR/unsquashfs.log" 2>&1 \
+     && mkdir -p "$SB/dev" && [ -x "$SB/usr/bin/python3" ]; then
+    VLLM_IMG=$SB; echo "vLLM sandbox unpacked to local disk in $(( $(date +%s) - T0 )) s"
+  else
+    echo "WARN: local unpack failed, using the .sif; end of the unsquashfs log:"; tail -n 5 "$APPTAINER_TMPDIR/unsquashfs.log" || true
+  fi
+  rm -f "$APPTAINER_TMPDIR/vllm.sqfs"
+fi
 echo "vLLM image: $VLLM_IMG"
 
 PORT=$(python3 -c 'import socket; s = socket.socket(); s.bind(("", 0)); print(s.getsockname()[1]); s.close()')
