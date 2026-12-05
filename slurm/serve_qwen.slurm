@@ -69,7 +69,8 @@ PORT=$("$PY" -c 'import socket; s = socket.socket(); s.bind(("", 0)); print(s.ge
 # One API key per user, kept in a private file. vLLM's compile cache is keyed on its environment, VLLM_API_KEY
 # included, so a fresh key every job meant a full torch.compile at every start. Delete the file to change the key.
 KEY_FILE=$ROOT/.qwen_api_key
-[ -s "$KEY_FILE" ] || ( umask 077; "$PY" -c 'import secrets; print(secrets.token_urlsafe(24))' > "$KEY_FILE.$JOB"   && mv -n "$KEY_FILE.$JOB" "$KEY_FILE"; rm -f "$KEY_FILE.$JOB" )
+[ -s "$KEY_FILE" ] || ( umask 077; "$PY" -c 'import secrets; print(secrets.token_urlsafe(24))' > "$KEY_FILE.$JOB" \
+  && mv -n "$KEY_FILE.$JOB" "$KEY_FILE"; rm -f "$KEY_FILE.$JOB" )
 VLLM_API_KEY=$(cat "$KEY_FILE")
 [ -n "$VLLM_API_KEY" ] || { echo "FAIL: no API key; vLLM would start without one"; exit 1; }
 export VLLM_API_KEY                                    # by env, so `ps` doesn't show it
