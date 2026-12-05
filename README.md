@@ -194,28 +194,75 @@ The choice was made on the dev set, by a rule fixed before the run: switch from 
 
 ## Status (12/04)
 
-Setup on Explorer is done, and the data and the generation step have started.
+The pipeline is complete and evaluated on the test splits (see Results below). Open: the team's spot checks and the
+presentation endpoint.
 
 - [x] Project proposal
 - [x] Models and BANKING77 downloaded to Explorer
 - [x] Qwen 3.8 27B serving on Explorer: smoke tests pass on H200 and A100 80GB
 - [x] Python environment for retrieval and classification, checked on CPU and on an H200
-- [ ] FAQ knowledge base: our entries for all 77 intents
+- [x] FAQ knowledge base: our entries for all 77 intents (308 entries drafted by Qwen from a policy sheet, [data/core_faq/](data/core_faq/); the team's spot check is pending)
 - [x] Add Bitext and BANKING77-OOS to `data/`, and map Bitext intents to BANKING77 (the map is a draft to review)
 - [x] TF-IDF + Logistic Regression on BANKING77 (test accuracy 0.8899, macro-F1 0.8903; [metrics](results/intent_baseline/metrics.json) and [confusion matrix](results/intent_baseline/confusion_matrix.csv))
 - [x] DistilBERT fine-tuned on the shared retrieval splits (test accuracy 0.9231, macro-F1 0.9230; [metrics](results/intent_distilbert/metrics.json)); dev and test top-5 predictions exported for the intent filter (12/03)
 - [x] Unfiltered BM25, MiniLM and Qwen retrieval: data preparation, persistent indexes, query CLI and dev evaluation (12/02; see below)
 - [x] BGE reranking and optional predicted-intent filtering interface; paired covered-dev reranking experiment (12/03; see below)
-- [ ] Filtered experiments with real, leakage-free classifier predictions; complete FAQ coverage and calibrated hand-off
+- [x] Filtered experiments with real, leakage-free classifier predictions; complete FAQ coverage and calibrated hand-off (12/04; see Results)
 - [x] Grounded reply generation, first version: JSON output with checked citations, hand-off, and a smoke test that passes on an H200
 - [x] Sentence-by-sentence citations: in the smoke test, every sentence that states a fact cites its entry
 - [x] Generation test set (840 items) and first batch evaluation (11/30)
 - [ ] **Waiting (12/04):** hand ratings of the 30 replies in [results/gen_eval/2026-11-30_job12254638/handrate.csv](results/gen_eval/2026-11-30_job12254638/handrate.csv), by the team (prompt v1, still the one in use): faithfulness and helpfulness for 20 answered gold items, and for 10 near-miss answers whether the reply is still acceptable or should have handed off. Cut from 100 on 12/04; hand annotation is not required by the course
 - [x] Tried two stricter prompts against near-miss answers (11/30): both trade answers for hand-offs, so v1 stays (see Prompt comparison)
 - [ ] Decide how to judge near-miss answers: the 10 near-miss rows in the hand-rating sheet give a first read
-- [ ] Reply and hand-off evaluation
-- [ ] End-to-end demo UI with citation links
+- [x] Reply and hand-off evaluation (12/04; see Results)
+- [x] End-to-end demo UI with citation links, from the Docker images, tested on an Explorer H200 (12/04)
 - [ ] Later, optional: faster Qwen replies with its multi-token prediction layer (`MTP=2`)
+
+## Results (12/04)
+
+Test-split results of the full pipeline. Each choice was made on dev or validation data first, by a rule fixed before
+the run: the retrieval configuration with the highest dev MRR@10, and the hand-off rule and thresholds with the highest
+hand-off F1 on BANKING77-OOS valid. The generation prompt is v1 (see Prompt comparison).
+
+**Intent classification** (3,080 BANKING77 test queries, shared split): DistilBERT accuracy 0.920, macro-F1 0.920;
+TF-IDF + logistic regression 0.880 / 0.881 ([results/retrieval/2026-12-04_dev_job12403842/](results/retrieval/2026-12-04_dev_job12403842/)).
+
+**FAQ retrieval** (the same queries against all 22,124 entries; an entry is relevant when it is tagged with the query's
+intent; [results/retrieval/2026-12-04_test_job12409066/](results/retrieval/2026-12-04_test_job12409066/)):
+
+| Configuration | MRR@10 | Hit@1 | Hit@3 |
+|---|---|---|---|
+| BM25 | 0.462 | 0.351 | 0.547 |
+| MiniLM | 0.627 | 0.530 | 0.711 |
+| Qwen3-Embedding | 0.688 | 0.589 | 0.774 |
+| Qwen3-Embedding + reranker | 0.714 | 0.623 | 0.790 |
+| Qwen3-Embedding + intent filter (DistilBERT top 3) | 0.825 | 0.735 | 0.903 |
+| **Qwen3-Embedding + intent filter + reranker (selected on dev)** | **0.848** | **0.771** | **0.925** |
+
+The intent filter is the largest single gain; the reranker adds a little on top.
+
+**Hand-off** (BANKING77-OOS test: 2,000 in-scope, 1,076 held-out-intent and 1,000 general out-of-scope queries;
+[results/handoff/2026-12-04_job12409066/](results/handoff/2026-12-04_job12409066/)). The rule picked on valid hands
+off when the classifier's confidence is below 0.736 or the best reranker score is below −3.54:
+
+| Hand-off | Precision | Recall | F1 | In-scope handed off |
+|---|---|---|---|---|
+| Thresholds | 0.853 | 0.873 | 0.863 | 15.7% |
+| Thresholds, then the LLM may also decline | 0.839 | 0.896 | 0.867 | 17.9% |
+
+Nearly all general out-of-scope queries are caught (99.7%); banking questions from held-out intents are harder (75.7%,
+80.2% with the LLM).
+
+**Grounded replies** (BANKING77 test; [results/e2e/2026-12-04_job12409289/](results/e2e/2026-12-04_job12409289/)):
+
+- 83.3% of in-scope questions are answered; the rest go to a human agent (10.4% on classifier confidence, 2.6% on the
+  reranker score, 3.7% declined by the LLM).
+- 95.3% of answers cite at least one relevant entry; 76.4% of all citations are relevant.
+- Faithfulness, judged by Qwen: 99.75% of cited sentences are supported by the entries they cite.
+- Against the bank's reference answers (Qwen judge, 800 replies each): 72.0% of grounded replies are consistent and
+  13.8% contradict them, vs 2.8% and 61.1% for the same model with no retrieval. The bank is fictional, so this
+  measures how well grounding carries its policy into replies.
+- The judge is the model that wrote the replies; the team's hand ratings are the human check.
 
 ## Unfiltered retrieval (12/02)
 
