@@ -54,7 +54,9 @@ if [ "${STAGE:-1}" = 1 ] && [ "$(df -P -BG "$APPTAINER_TMPDIR" | awk 'NR == 2 {p
 fi
 
 PORT=$(python3 -c 'import socket; s = socket.socket(); s.bind(("", 0)); print(s.getsockname()[1]); s.close()')
-KEY=$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')
+KEY_FILE=$ROOT/.qwen_api_key   # the same per-user key as serve_qwen.slurm: vLLM's compile cache is keyed on VLLM_API_KEY too
+[ -s "$KEY_FILE" ] || ( umask 077; python3 -c 'import secrets; print(secrets.token_urlsafe(24))' > "$KEY_FILE.$JOB"   && mv -n "$KEY_FILE.$JOB" "$KEY_FILE"; rm -f "$KEY_FILE.$JOB" )
+KEY=$(cat "$KEY_FILE")
 apptainer exec --nv --bind /scratch \
   --env VLLM_API_KEY="$KEY",VLLM_NO_USAGE_STATS=1,HF_HUB_OFFLINE=1,VLLM_CACHE_ROOT=$ROOT/cache/vllm_container \
   --env TRITON_CACHE_DIR=$ROOT/cache/vllm_container/triton,XDG_CACHE_HOME=$ROOT/cache/vllm_container/xdg \

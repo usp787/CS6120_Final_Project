@@ -52,8 +52,12 @@ First give a reason of at most 30 words, then the label."""
 
 
 def judge_cited_schema(n: int) -> dict:
-    return {"type": "object", "additionalProperties": False, "required": ["supported"],
-            "properties": {"supported": {"type": "array", "minItems": n, "maxItems": n, "items": {"type": "boolean"}}}}
+    """One key per numbered sentence ("1", "2", ...), in order. The first version asked for a list of exactly n
+    booleans; when the model's count differed from n, the grammar allowed only whitespace, and 459 of 2,566 verdicts
+    (job 12409289) were newlines until max_tokens. A key per sentence tells the model which sentence comes next."""
+    keys = [str(i) for i in range(1, n + 1)]
+    return {"type": "object", "additionalProperties": False, "required": keys,
+            "properties": {k: {"type": "boolean"} for k in keys}}
 
 
 KB_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["reason", "label"],
@@ -177,9 +181,11 @@ def main() -> int:
             refs = "\n\n".join(f"[{c}] Q: {entries[q['entry_ids'][c - 1]]['question']}\n"
                                f"A: {entries[q['entry_ids'][c - 1]]['answer']}" for c in cited)
             sents = "\n".join(f"{i}. {s['text']}" for i, s in enumerate(rep["sentences"], 1))
+            n = len(rep["sentences"])
             out = ask_json(client, JUDGE_CITED, f"FAQ entries cited by the reply:\n\n{refs}\n\nReply sentences:\n{sents}",
-                           judge_cited_schema(len(rep["sentences"])))
-            return {"supported": out["supported"], "cited_flags": [bool(s["cited"]) for s in rep["sentences"]]}
+                           judge_cited_schema(n))
+            return {"supported": [out[str(i)] for i in range(1, n + 1)],
+                    "cited_flags": [bool(s["cited"]) for s in rep["sentences"]]}
         results["judge_cited"] = run_task("judge_cited", [(k, k) for k in answered], judge_cited, out_dir, args.workers)
 
     if "judge_kb" in tasks:
@@ -235,7 +241,7 @@ def main() -> int:
     jc = results.get("judge_cited", {})
     if jc:
         sent = [s for r in jc.values() for s, c in zip(r["supported"], r["cited_flags"]) if c]
-        summary["judge_cited"] = {"replies": len(jc),
+        summary["judge_cited"] = {"replies": len(jc), "failed": len(answered) - len(jc),
                                   "replies_all_cited_sentences_supported": rate(
                                       all(s for s, c in zip(r["supported"], r["cited_flags"]) if c) for r in jc.values()),
                                   "cited_sentences_supported": rate(sent), "cited_sentences": len(sent)}

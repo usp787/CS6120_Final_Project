@@ -16,8 +16,9 @@
 #               The command runs with the rag env first on PATH (module python/3.13.5 loaded), so `python` is that
 #               env's, and finds the server through QWEN_ENDPOINT (the endpoint file); QWEN_RUN_DIR and QWEN_JOB say
 #               where to put results.
-# Each job writes its address and a fresh API key to /scratch/$USER/cs6120/run/qwen_endpoint_<job>.env (readable only
-# by you); serve mode also points qwen_endpoint.env there. The file is removed when the job ends.
+# Each job writes its address and the API key (kept in /scratch/$USER/cs6120/.qwen_api_key) to
+# /scratch/$USER/cs6120/run/qwen_endpoint_<job>.env (readable only by you); serve mode also points qwen_endpoint.env
+# there. The endpoint file is removed when the job ends.
 # Plain `sbatch slurm/serve_qwen.slurm` runs a smoke test on an H200 in gpu-short. slurm/submit_qwen.sh switches the
 # GPU and the mode:
 #   bash slurm/submit_qwen.sh h200 smoke     bash slurm/submit_qwen.sh a100 smoke     bash slurm/submit_qwen.sh h200 serve
@@ -65,7 +66,11 @@ echo "job=$JOB mode=$MODE mtp=$MTP node=$(hostname -s) gpu=$GPU_NAME ($GPU_MIB M
   || { echo "FAIL: $MODEL is missing or not the checked download; run slurm/fetch_models.slurm"; exit 1; }
 
 PORT=$("$PY" -c 'import socket; s = socket.socket(); s.bind(("", 0)); print(s.getsockname()[1]); s.close()')
-VLLM_API_KEY=$("$PY" -c 'import secrets; print(secrets.token_urlsafe(24))')
+# One API key per user, kept in a private file. vLLM's compile cache is keyed on its environment, VLLM_API_KEY
+# included, so a fresh key every job meant a full torch.compile at every start. Delete the file to change the key.
+KEY_FILE=$ROOT/.qwen_api_key
+[ -s "$KEY_FILE" ] || ( umask 077; "$PY" -c 'import secrets; print(secrets.token_urlsafe(24))' > "$KEY_FILE.$JOB"   && mv -n "$KEY_FILE.$JOB" "$KEY_FILE"; rm -f "$KEY_FILE.$JOB" )
+VLLM_API_KEY=$(cat "$KEY_FILE")
 [ -n "$VLLM_API_KEY" ] || { echo "FAIL: no API key; vLLM would start without one"; exit 1; }
 export VLLM_API_KEY                                    # by env, so `ps` doesn't show it
 # Listens on all interfaces so an SSH tunnel through the login node can reach it; the API key keeps others out.
