@@ -4,7 +4,7 @@
 #SBATCH --gres=gpu:h200:1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=128G
-#SBATCH --time=02:00:00
+#SBATCH --time=01:30:00
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
 
@@ -12,8 +12,9 @@
 # 27B, and the app image (ghcr.io/usp787/cs6120-assistant, built from the Dockerfile) serves the UI and API on port
 # 7860, using the index and classifier already built on scratch and this checkout's configs/pipeline.json (so a newer
 # config needs no image rebuild). From the repo root:
-#   sbatch slurm/demo_apptainer.slurm                                   # 2 h in gpu-short
-#   sbatch --partition=gpu --time=08:00:00 slurm/demo_apptainer.slurm   # a longer session
+#   sbatch slurm/demo_apptainer.slurm                   # H200 in gpu-short
+#   sbatch --partition=gpu slurm/demo_apptainer.slurm   # the same in the gpu partition (another queue)
+# Every GPU job in this repo has a 1.5-h limit, whatever the partition.
 # The log prints the SSH tunnel command for a laptop browser. Knobs: APP_IMAGE, VLLM_IMAGE, PULL=1 (re-pull images),
 # STARTUP_MIN (75), DEMO_TEST=1 (stop after the checks), SANDBOX=0 (run vLLM from the .sif instead of unpacking it to
 # local disk), APP_PORT (7860, or a free port when another job on the node holds it), FRESH_ASSETS=<dir> (use the

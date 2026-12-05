@@ -2,7 +2,7 @@
 #SBATCH --job-name=qwen_server
 #SBATCH --partition=gpu-short
 #SBATCH --gres=gpu:h200:1
-#SBATCH --time=01:15:00
+#SBATCH --time=01:30:00
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=128G
 #SBATCH --output=logs/%x_%j.out

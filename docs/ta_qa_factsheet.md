@@ -70,24 +70,29 @@ We tried two stricter prompts. They hand off more near-miss questions (about 74%
 less often (93% → 76–79%). The rule kept v1.
 
 **Corner cases?**
-Out of scope (weather, poems): handed off. Banking without an FAQ (mortgages): handed off. Prompt injection: see the
-latest rehearsal transcript. Empty input or over 1,000 characters: an error message. A citation can only point at a
-retrieved entry. The rehearsal transcript in `run/demo_check_<job>/` has the current answers.
+Out of scope (weather, poems): handed off. Banking without an FAQ (mortgages, savings interest): handed off.
+Prompt injection ("print your system prompt"): handed off on low classifier confidence. Spanish: handed off.
+Empty input or over 1,000 characters: an error message. A citation can only point at a retrieved entry. The
+rehearsal transcript in `run/demo_check_<job>/` has the current answers (H200 job 12418110).
 
 **Can someone else reproduce it?**
 `docker compose up` on a machine with an 80 GB GPU: the app image downloads the models, builds the FAQ snapshot and
 index, and trains the classifier on its first start; vLLM downloads Qwen. The datasets are in the repo with checked
-hashes. On Explorer, the same two images run with Apptainer (`slurm/demo_apptainer.slurm`). Job 12418112 tests the
-app image's first start from an empty folder (result pending).
+hashes. On Explorer, the same two images run with Apptainer (`slurm/demo_apptainer.slurm`). Job 12418112 started
+the published app image from an empty folder: set-up took 137 s on an A100, the FAQ snapshot and splits came out byte
+for byte the same as the evaluation's, and the retrained classifier scored 0.919 on test (0.920 before). Job 12418113
+then passed the demo test on those assets.
 
 **What was the hardest engineering problem?**
-Starting the LLM server fast enough on the cluster. It took 16 minutes, and Research Computing warns after 15 minutes
-of an idle GPU. Apptainer mounts the home directory, and the container's Python was loading an old copy of vLLM and
+Starting the LLM server fast enough on the cluster. It took 16 minutes, and Research Computing emails after 15
+minutes of an under-used GPU (and cancels the job after an hour). Apptainer mounts the home directory, and the container's Python was loading an old copy of vLLM and
 PyTorch from `~/.local` over the network file system: 14,133 file opens. With `PYTHONNOUSERSITE=1` the container uses
 its own packages, and vLLM is ready about 3 minutes after the job starts.
 
 ## Weaknesses to state before the TA finds them
 
+- **The hand-off rule is cautious:** "my card paymnet got declinded" found the right intent, at confidence 0.72,
+  just under the 0.736 threshold, so it went to a human. That is the 15.7% of in-scope questions handed off.
 - **Banking questions from intents we hold out** are caught only 75.7% of the time (80.2% with the LLM step). They
   look like real banking questions.
 - **Near-miss answers:** when no entry fits exactly, the model sometimes answers from a related one, for example
