@@ -490,7 +490,18 @@ docker run --gpus all -p 7860:7860 -v assets:/assets -e QWEN_BASE_URL=http://<ho
   -e QWEN_API_KEY=... -e QWEN_MODEL=qwen3.8-27b ghcr.io/usp787/cs6120-assistant:latest
 ```
 
-Explorer has no Docker, but Apptainer runs the same images (`apptainer pull docker://...`); `slurm/demo_apptainer.slurm` does this (step 11).
+Explorer runs the Docker images through Apptainer. Before starting the demo, run `sbatch slurm/pull_images.slurm` on
+the CPU partition to prepare both images. The pull job checks the vLLM image's own vLLM, PyTorch and CUDA versions.
+The demo unpacks vLLM onto the GPU node's local disk, with the `.sif` as a fallback. It sets `PYTHONNOUSERSITE=1`
+and clears `PYTHONPATH` so Python uses the image packages. With the default Apptainer mount, packages under
+`~/.local` had taken precedence over the image packages. `PYTHONUNBUFFERED=1` makes startup messages visible as they
+are written.
+
+In Explorer H200 job `12417361`, the isolated vLLM 0.19.1 image ran with PyTorch `2.10.0+cu129` on NVIDIA driver
+`570.86.15`. vLLM reached `/health` **3 min 12 s after job start**, including the local unpack and a CUDA probe,
+compared with 16 min 16 s in the earlier job `12416305`. The app returned a cited answer, served the FAQ page, and
+handed off an out-of-scope question by 3 min 54 s. The CUDA probe warmed PyTorch before the launch, and the jobs
+ran on different nodes.
 
 The demo's routes: `/` is the UI, where every citation [n] links to `/faq/<id>`, the entry's page (question, full answer, source, intents, and the scores it got for that query); `POST /api/answer` with `{"query": "..."}` returns the whole pipeline result as JSON; `/health`.
 
@@ -502,7 +513,7 @@ Things to know:
 - **torch stays at 2.10.0**, the last PyPI release built for CUDA 12.8. Explorer's GPU driver (570) can't run the CUDA 13 builds of 2.11 and later.
 - **The Qwen server reuses Jiarui's account:** its vLLM 0.19.1 environment and the Qwen weights already exist there. Another account would need its own copies (the weights are 55.6 GB).
 - **Thinking is off by default, and requests need an API key.** Each server job writes its address and a new key to `/scratch/$USER/cs6120/run/qwen_endpoint_<job>.env`, readable only by its owner.
-- **Startup takes about 5–15 minutes**, mostly reading the weights, so start a demo server early.
+- **Host-venv startup can take 5–15 minutes** while the server loads weights and compiles kernels.
 - **Scratch is purged monthly** (the first Tuesday). Afterwards, rerun steps 1 and 2 (`REBUILD=1` if the env broke); the next Qwen start recompiles kernels for 5–8 minutes.
 
 Qwen 3.8 27B measured on 11/23 (BF16, vLLM 0.19.1, thinking off):

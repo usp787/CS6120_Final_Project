@@ -1,0 +1,81 @@
+\documentclass[paper=a4, fontsize=11pt]{scrartcl} % A4 paper and 11pt font size
+
+\newcommand{\assignment}{Final Project Template}
+\newcommand{\duedate}{December 2026}
+\input{include/hw-template.tex}
+\author{
+    \textbf{NAME(S)} \\ 
+    \href{http://www.google.com}{PROJECT GIT REPOSITORY}
+}% INFORMATION
+
+\begin{document}
+
+\maketitle % Print the title
+\vspace{-1.5cm}
+
+\section{Executive Summary and Abstract}
+
+\emph{Briefly} describe your project in a few sentences. Include the domain that you have considered, the technology that you have leveraged, and the conclusions that you've made.
+
+\section{Background and Related Work}
+
+Provide motivation, impact, and appropriate attribution to the software, data, and papers your system was built upon. Provide cited literature on the latest technologies that you have leveraged (beyond the simple RAG system), pros and cons of design decisions in LLMs, etc.  \\
+
+Provide detailed perspectives of the data and its origin. What are the attributes of this data? Why is it interesting? Are there structured portions of the data that helps you with your chunking? Most importantly, provide a link and/or instructions on how anyone can obtain this data, since it is unlikely that you will be able to store it in your repositories.
+
+\section{Methodology}
+
+This section details your algorithms. By percentage, we have broken it down as follows with a corresponding rubric. At the end of this section, include the link to your repository's README.md. It should be evident on how to replicate the LLM capability. Things that will help you is:
+
+\begin{itemize}
+    \item \textbf{Dockerization}: Containerization of your application will allow TA's and Instructor to assess is reproducibility.
+    \item \textbf{Scripting}: Your Dockerfile can have a script that will automatically run every time you run \verb"docker run".
+    \item \textbf{Automated Download}: Inside your script, you should be able to automate the download and processing of the corpus. Provided you have appropriate attribution, you can either process the data in situ or use your own server space (or even Google Drive if it is less than 25GB) to host your processed dataset.
+\end{itemize}
+
+In this section, include the general approach that you have selected, the design decisions, and the considerations that have led to your implementation. Include any novel algorithm contributions that you required in training and deploying the system. \\
+
+
+\section{Data and Data Analysis}
+
+Describe the dataset that you have used in LLM RAG system, including proper citation of authorship, borrowed code, and website URL. Regarding scale, there should be enough rows / samples for the mining to be interesting and the conclusions to be statistically significant. More than 10,000 rows is generally sufficient in most cases (more is better). It must not be able to be intuited by hand, at least easily. \emph{Please analyze your data before implementation.} Understand the distributions of your data. Determine feature correlation with the label (if you have labels) and each other. \\
+
+\section{Results and Evaluation}
+
+Define the evaluation metrics you're using and why. Properly evaluate and draw conclusions. Determine the confidence you have in the outcomes of your processing and modeling. Ensure that you have subjective examples in this section as well.
+
+\section{Conclusions and Future Work}
+
+Discuss what you've learned. How do you think it can be applied? If you had more time, what are the future directions? If there's literature on future directions, include them.
+
+\section{Submission Guidelines}
+
+Your in-class delivery comprises 40\% of your project grade and the technical artifacts, demonstration, and real-time capabilities comprise 60\%. More details about the presentation breakdown can be found on the \href{https://course.ccs.neu.edu/cs6120s25/presentation-and-project/}{website}. 
+
+\begin{description}
+    \item[40\% Documentation] Written and oral delivery of project rationale, justification, results, and conclusions. 
+    \begin{itemize}
+        \item 10\% Oral Delivery % (\href{https://docs.google.com/presentation/d/1VO-SAmfm3smmDhVn6AkyK-SZTDURDILz9xCFx_0OiAA}{Deck})
+        (\href{https://docs.google.com/presentation/d/1THS63CCLEqvzfadkNAwDTP2hCg9bLNnt9LdAo7dUWNc/edit?slide=id.p1#slide=id.p1}{Deck})
+        \item 30\% Written Summary (\href{https://www.overleaf.com/project/67d700c6739786050017acaa}{PDF})
+    \end{itemize}
+    \item[60\% Project Writeup PDF]  Demonstration, Code, and Corner Case Handling
+    \begin{itemize}
+        \item \textbf{Code and Data Provenance} There are two components that speak to the transparency of your work: verifiability and reproducibility. 
+
+        \begin{itemize}
+            \item \textbf{Verifiability} - If you are creating a RAG system, it is imperative that you provide the citation of how we may verify the LLM output. \textbf{Your LLM should not hallucinate, and it should know when it is not confident with the solution it has provided.} Provide a way for the user (instructor and TAs) to check the LLM for hallucinations through implementation. 
+
+            \item \textbf{Problem Complexity} - Data needs to be meaningfully challenging and unique. There are oftentimes at least 10k rows of meaningful amount of data
+
+            \item \textbf{Reproducibility} If someone wanted to, couuld they re-create your capability? Appropriately cite your dataset, which needn't be open source.
+        \end{itemize}
+        These perspectives are intimately tied with the quality of your project. 
+        \item \textbf{Accessibility and Performance} The endpoint is open and is accessible to the public. It runs in a reasonable amount of time.
+        \item \textbf{Accuracy} In RAG systems, your LLM should \emph{not} hallucinate based on the confidence it has in the retrieved information. Your LLM application addresses any corner cases that are immediately glaring.
+    \end{itemize}
+\end{description}
+
+Upload your PDF file, GCP (or other) Endpoint Link, and Github URL to \href{https://www.gradescope.com}{Gradescope} as a \emph{single} submission with all members of the team. On the top of the document, include the teammates and project repository. 
+
+\end{document}

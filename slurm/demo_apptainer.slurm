@@ -46,25 +46,21 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 143' TERM INT
 
-# vLLM runs from a sandbox: the image's file system unpacked into a plain directory on this node's local disk. From
-# the .sif, Python reads through squashfuse: on 2026-12-04 vLLM's imports took ~8 min cold (CPU test; 10 min in demo
-# jobs, even with the .sif copied to local disk) while the GPU sat idle, and Research Computing's idle-GPU monitor
-# warns after 15 min. CPU test 12416052: reading the squashfs partition out of the .sif took 17 s, unsquashfs with 16
-# CPUs 13 s (22 GB), a cold import 47 s. The sandbox can't live on /scratch: creating a file there took ~100 ms that
-# day and the image has 88,068, and apptainer build --sandbox copies the partition first at ~4 MB/s.
-# SANDBOX=0 uses the .sif.
+# Unpack vLLM locally so Python can read the image packages directly. Writing the unpacked tree to /scratch was
+# slow because the image has tens of thousands of files. SANDBOX=0 runs directly from the .sif.
 VLLM_IMG=$CT/vllm.sif
 SB=$APPTAINER_TMPDIR/vllm_sandbox
 OFF=$(apptainer sif list "$CT/vllm.sif" | awk -F'|' '/Squashfs/ {split($4, p, "-"); print p[1] + 0; exit}' || true)
 if [ "${SANDBOX:-1}" = 1 ] && command -v unsquashfs >/dev/null && [ -n "$OFF" ] \
    && [ "$(dd if="$CT/vllm.sif" bs=1 skip="$OFF" count=4 status=none)" = hsqs ] \
-   && [ "$(df -P -BG "$APPTAINER_TMPDIR" | awk 'NR == 2 {print $4 + 0}')" -gt 40 ]; then
+   && FREE_GIB=$(df -P -BG "$APPTAINER_TMPDIR" | awk 'NR == 2 {print $4 + 0}') \
+   && [ "${FREE_GIB:-0}" -gt 40 ]; then
   T0=$(date +%s)
   # unsquashfs 4.4 here has no -offset, so copy the partition out first (one sequential read). dev/ is left out as
   # apptainer build --sandbox does: device nodes can't be created without root, and apptainer mounts /dev anyway.
   if dd if="$CT/vllm.sif" of="$APPTAINER_TMPDIR/vllm.sqfs" bs=16M iflag=skip_bytes skip="$OFF" status=none \
      && unsquashfs -no-xattrs -p "${SLURM_CPUS_PER_TASK:-8}" -r -f -d "$SB" "$APPTAINER_TMPDIR/vllm.sqfs" \
-          '^(.{0}[^d]|.{1}[^e]|.{2}[^v]|.{3}[^\x2f]).*$' > "$APPTAINER_TMPDIR/unsquashfs.log" 2>&1 \
+          '^(.{1,2}|[^d].*|d[^e].*|de[^v].*|dev.+)$' > "$APPTAINER_TMPDIR/unsquashfs.log" 2>&1 \
      && mkdir -p "$SB/dev" && [ -d "$SB/.singularity.d" ] && [ -L "$SB/usr/bin/python3" ]; then
     # (usr/bin/python3 is an absolute link to /etc/alternatives/python3, which only resolves inside the container)
     VLLM_IMG=$SB; echo "vLLM sandbox unpacked to local disk in $(( $(date +%s) - T0 )) s"
@@ -72,6 +68,8 @@ if [ "${SANDBOX:-1}" = 1 ] && command -v unsquashfs >/dev/null && [ -n "$OFF" ] 
     echo "WARN: local unpack failed, using the .sif; end of the unsquashfs log:"; tail -n 5 "$APPTAINER_TMPDIR/unsquashfs.log" || true
   fi
   rm -f "$APPTAINER_TMPDIR/vllm.sqfs"
+elif [ "${SANDBOX:-1}" = 1 ]; then
+  echo "WARN: local unpack prerequisites were not met; using the .sif"
 fi
 echo "vLLM image: $VLLM_IMG"
 
@@ -80,8 +78,10 @@ KEY_FILE=$ROOT/.qwen_api_key   # the same per-user key as serve_qwen.slurm: vLLM
 [ -s "$KEY_FILE" ] || ( umask 077; python3 -c 'import secrets; print(secrets.token_urlsafe(24))' > "$KEY_FILE.$JOB" \
   && mv -n "$KEY_FILE.$JOB" "$KEY_FILE"; rm -f "$KEY_FILE.$JOB" )
 KEY=$(cat "$KEY_FILE")
-apptainer exec --nv --bind /scratch \
-  --env VLLM_API_KEY="$KEY",VLLM_NO_USAGE_STATS=1,HF_HUB_OFFLINE=1,VLLM_CACHE_ROOT=$ROOT/cache/vllm_container \
+# Apptainer mounts the host home directory. Keep its Python packages out of the server and its worker processes.
+APPTAINERENV_VLLM_API_KEY="$KEY" apptainer exec --nv --bind /scratch \
+  --env PYTHONNOUSERSITE=1,PYTHONPATH=,PYTHONUNBUFFERED=1 \
+  --env VLLM_NO_USAGE_STATS=1,HF_HUB_OFFLINE=1,VLLM_CACHE_ROOT=$ROOT/cache/vllm_container \
   --env TRITON_CACHE_DIR=$ROOT/cache/vllm_container/triton,XDG_CACHE_HOME=$ROOT/cache/vllm_container/xdg \
   "$VLLM_IMG" vllm serve "$ROOT/models/Qwen3.8-27B" --served-model-name qwen3.8-27b --language-model-only \
   --host 0.0.0.0 --port "$PORT" --dtype bfloat16 --max-model-len 16384 --gpu-memory-utilization 0.80 \

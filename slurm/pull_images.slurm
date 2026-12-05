@@ -40,5 +40,8 @@ done
 ls -lh "$CT"
 [ -f "$CT/app.sif" ] && apptainer exec "$CT/app.sif" python -c \
   "import torch, gradio, faiss, transformers; print('app:', torch.__version__, gradio.__version__, transformers.__version__)"
-[ -f "$CT/vllm.sif" ] && apptainer exec "$CT/vllm.sif" python3 -c "import vllm; print('vllm:', vllm.__version__)"
+if [ -f "$CT/vllm.sif" ]; then
+  apptainer exec --env PYTHONNOUSERSITE=1,PYTHONPATH= "$CT/vllm.sif" python3 -c \
+    "import vllm, torch; print('vLLM', vllm.__version__, vllm.__file__); print('PyTorch', torch.__version__, 'CUDA', torch.version.cuda, torch.__file__)"
+fi
 echo "done $(date -Is)"
