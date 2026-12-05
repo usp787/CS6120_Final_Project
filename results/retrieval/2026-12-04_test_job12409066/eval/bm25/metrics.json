@@ -1,0 +1,138 @@
+{
+  "backend": "bm25",
+  "split": "test",
+  "limit": null,
+  "query_scope": "all",
+  "full_split_queries": 3080,
+  "selected_query_ids_sha256": "0444fd9f3b65703dae8d4323c1e82bfecc2f8cbd9696f437921349f7ffd77d4f",
+  "filter_mode": "none",
+  "filter_configuration": null,
+  "filter_counts": {
+    "applied": 0,
+    "handoffs": 0
+  },
+  "prediction_metadata": null,
+  "oracle_is_diagnostic": false,
+  "reranker": {
+    "enabled": false
+  },
+  "kb_version": "8f48eb73ccba49747ee065fb235b22f46c40e5fd3156190d8adf20ddd94363bb",
+  "corpus_entries": 22124,
+  "candidate_k": 50,
+  "metrics": {
+    "queries": 3080,
+    "queries_with_relevant_faq": 3080,
+    "queries_without_relevant_faq": 0,
+    "coverage": 1.0,
+    "all_queries": {
+      "hit@1": 0.3512987012987013,
+      "hit@3": 0.5467532467532468,
+      "hit@10": 0.6896103896103896,
+      "hit@50": 0.8103896103896104,
+      "mrr@10": 0.46174564522778805
+    },
+    "covered_queries": {
+      "hit@1": 0.3512987012987013,
+      "recall@1": 0.07764404186145026,
+      "hit@3": 0.5467532467532468,
+      "recall@3": 0.15874303709482238,
+      "hit@10": 0.6896103896103896,
+      "recall@10": 0.28776662237790007,
+      "hit@50": 0.8103896103896104,
+      "recall@50": 0.4450644893933269,
+      "mrr@10": 0.46174564522778805
+    }
+  },
+  "initial_retrieval_metrics": {
+    "queries": 3080,
+    "queries_with_relevant_faq": 3080,
+    "queries_without_relevant_faq": 0,
+    "coverage": 1.0,
+    "all_queries": {
+      "hit@1": 0.3512987012987013,
+      "hit@3": 0.5467532467532468,
+      "hit@10": 0.6896103896103896,
+      "hit@50": 0.8103896103896104,
+      "mrr@10": 0.46174564522778805
+    },
+    "covered_queries": {
+      "hit@1": 0.3512987012987013,
+      "recall@1": 0.07764404186145026,
+      "hit@3": 0.5467532467532468,
+      "recall@3": 0.15874303709482238,
+      "hit@10": 0.6896103896103896,
+      "recall@10": 0.28776662237790007,
+      "hit@50": 0.8103896103896104,
+      "recall@50": 0.4450644893933269,
+      "mrr@10": 0.46174564522778805
+    }
+  },
+  "relevance_rule": "query.intent in entry.intents; a label proxy, not human answerability",
+  "timing": {
+    "device": "cpu",
+    "batch_size": 32,
+    "search_seconds": 77.444,
+    "queries_per_second": 39.770631311399725,
+    "note": "Warm batched throughput including reranking; excludes load/warm-up/output I/O. Not p95 latency."
+  },
+  "index_manifest_sha256": "71fc7687e85eeb2944658c85c437a3a799150ef2617edc00c241280327f2c2b3",
+  "data_manifest_sha256": "993b68a7f69a08b055a011ddd3226895c2515df125d1f1440e2556127a9a7efd",
+  "query_file_sha256": "822ef2fc1ee8da28ca051337df54d754da0412f7a511c2c38993488a2ec2a4ad",
+  "runtime_packages": {
+    "numpy": "2.5.5",
+    "rank-bm25": "0.2.2"
+  },
+  "faiss_isolated_process": false,
+  "index_configuration": {
+    "schema_version": 1,
+    "kind": "retrieval_index",
+    "backend": "bm25",
+    "filter_mode": "none",
+    "kb_version": "8f48eb73ccba49747ee065fb235b22f46c40e5fd3156190d8adf20ddd94363bb",
+    "n_entries": 22124,
+    "document_text": "question",
+    "config": {
+      "schema_version": 1,
+      "document_text": "question",
+      "candidate_k": 50,
+      "top_k": 3,
+      "batch_size": 32,
+      "max_seq_length": 256,
+      "bm25": {
+        "k1": 1.5,
+        "b": 0.75
+      },
+      "models": {
+        "minilm": {
+          "repo_id": "sentence-transformers/all-MiniLM-L6-v2",
+          "dimension": 384,
+          "query_prompt_name": null
+        },
+        "qwen": {
+          "repo_id": "Qwen/Qwen3-Embedding-0.6B",
+          "dimension": 1024,
+          "query_prompt_name": "query"
+        }
+      }
+    },
+    "source_data_manifest_sha256": "993b68a7f69a08b055a011ddd3226895c2515df125d1f1440e2556127a9a7efd",
+    "score_type": "bm25",
+    "tokenizer": "unicode_word_casefold_v1",
+    "device": "cpu",
+    "packages": {
+      "numpy": "2.5.5",
+      "rank-bm25": "0.2.2"
+    },
+    "build_seconds": 1.233,
+    "implementation_sha256": {
+      "assistant/retrieval_backends.py": "4e4662d177b2429078e6701acbaae7584649f61a4afb2b08a9b26c69e6ee0aa1",
+      "assistant/retrieval_data.py": "365a52cd788b91076f8a300949878209fb71cf0dd0ee3996dee906f32f9d6141",
+      "assistant/faiss_worker.py": "7407cb97e09df4c04f1a1b14f58def11ca68b34c3c8b99b39b94c87a4c65647f"
+    },
+    "files": {
+      "faq.jsonl": "8f48eb73ccba49747ee065fb235b22f46c40e5fd3156190d8adf20ddd94363bb",
+      "row_ids.json": "c32c05a3ecec0d18ea9562f7c2dccc406d9694372fcb71eade014b05a6633c15",
+      "tokens.json": "9dacfe15542582619d73a3aefca14cbdcda0f03cc70a8dceb46ad1eb4855d24e"
+    }
+  }
+}

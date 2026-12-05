@@ -1,0 +1,67 @@
+{
+  "model": "Fine-tuned DistilBERT",
+  "model_id": "distilbert-banking77-seed6120-epoch5",
+  "base_model": "/scratch/zha.j/cs6120/models/distilbert-base-uncased",
+  "revision": null,
+  "hyperparameters": {
+    "epochs": 5,
+    "lr": 5e-05,
+    "batch_size": 32,
+    "max_length": 64,
+    "warmup_ratio": 0.1,
+    "weight_decay": 0.01,
+    "seed": 6120
+  },
+  "best_epoch": 5,
+  "device": "cuda",
+  "train_seconds": 58.1,
+  "versions": {
+    "torch": "2.10.0+cu128",
+    "transformers": "5.24.0",
+    "scikit_learn": "1.9.1"
+  },
+  "split_sha256": {
+    "train": "8bdadb5c0cb2e098bc5dbe9d1b32c1778837fe676f8b780e33e9f79d75a643ff",
+    "dev": "28d2bdb46d2a5a3f0b42596d66629882ef3e43f3e34ef629d34e01daeb1eaaba",
+    "test": "836e50916d5ac9d9585e5da085bdf9d503bc0f01defe39b6cf9a1f02758fe806"
+  },
+  "train_examples": 5903,
+  "dev_examples": 1506,
+  "test_examples": 2000,
+  "dev_accuracy": 0.8924302788844621,
+  "dev_macro_f1": 0.58030555384818,
+  "test_accuracy": 0.878,
+  "test_macro_f1": 0.5702537081456963,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 3.352824955373197,
+      "dev_accuracy": 0.7217795484727756,
+      "dev_macro_f1": 0.4501384745738045
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.1746039124759469,
+      "dev_accuracy": 0.8771580345285525,
+      "dev_macro_f1": 0.5700585375634949
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.581807917839772,
+      "dev_accuracy": 0.8871181938911022,
+      "dev_macro_f1": 0.5769565271059214
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.37715855659665287,
+      "dev_accuracy": 0.8877822045152722,
+      "dev_macro_f1": 0.5766896185455115
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.280941714265862,
+      "dev_accuracy": 0.8924302788844621,
+      "dev_macro_f1": 0.58030555384818
+    }
+  ]
+}

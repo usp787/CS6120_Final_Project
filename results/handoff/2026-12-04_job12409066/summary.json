@@ -1,0 +1,126 @@
+{
+  "auroc": {
+    "classifier_confidence": {
+      "valid": 0.8946,
+      "test": 0.9167
+    },
+    "reranker_top": {
+      "valid": 0.8332,
+      "test": 0.8834
+    }
+  },
+  "rules": {
+    "classifier": {
+      "thresholds": {
+        "min_classifier_confidence": 0.850645444646319,
+        "min_reranker_score": null
+      },
+      "valid": {
+        "handoff_precision": 0.6807,
+        "handoff_recall": 0.8668,
+        "handoff_f1": 0.7625,
+        "accuracy": 0.8241,
+        "recall_id_oos": 0.8295,
+        "recall_ood_oos": 0.965,
+        "in_scope_handed_off": 0.1965,
+        "in_scope_answered_top1_relevant": 0.6866,
+        "in_scope_answered_top3_relevant": 0.7636,
+        "n": 2234,
+        "n_out_of_scope": 728
+      },
+      "test": {
+        "handoff_precision": 0.8241,
+        "handoff_recall": 0.8984,
+        "handoff_f1": 0.8596,
+        "accuracy": 0.8506,
+        "recall_id_oos": 0.8178,
+        "recall_ood_oos": 0.985,
+        "in_scope_handed_off": 0.199,
+        "in_scope_answered_top1_relevant": 0.673,
+        "in_scope_answered_top3_relevant": 0.7485,
+        "n": 4076,
+        "n_out_of_scope": 2076
+      }
+    },
+    "reranker": {
+      "thresholds": {
+        "min_classifier_confidence": null,
+        "min_reranker_score": -0.8988355922698975
+      },
+      "valid": {
+        "handoff_precision": 0.6771,
+        "handoff_recall": 0.6854,
+        "handoff_f1": 0.6812,
+        "accuracy": 0.791,
+        "recall_id_oos": 0.5682,
+        "recall_ood_oos": 0.995,
+        "in_scope_handed_off": 0.158,
+        "in_scope_answered_top1_relevant": 0.6839,
+        "in_scope_answered_top3_relevant": 0.7802,
+        "n": 2234,
+        "n_out_of_scope": 728
+      },
+      "test": {
+        "handoff_precision": 0.8324,
+        "handoff_recall": 0.7775,
+        "handoff_f1": 0.804,
+        "accuracy": 0.8069,
+        "recall_id_oos": 0.5753,
+        "recall_ood_oos": 0.995,
+        "in_scope_handed_off": 0.1625,
+        "in_scope_answered_top1_relevant": 0.6685,
+        "in_scope_answered_top3_relevant": 0.753,
+        "n": 4076,
+        "n_out_of_scope": 2076
+      }
+    },
+    "either": {
+      "thresholds": {
+        "min_classifier_confidence": 0.7364325091800562,
+        "min_reranker_score": -3.540457053184509
+      },
+      "valid": {
+        "handoff_precision": 0.7374,
+        "handoff_recall": 0.8214,
+        "handoff_f1": 0.7771,
+        "accuracy": 0.8465,
+        "recall_id_oos": 0.7557,
+        "recall_ood_oos": 0.995,
+        "in_scope_handed_off": 0.1414,
+        "in_scope_answered_top1_relevant": 0.7151,
+        "in_scope_answered_top3_relevant": 0.8114,
+        "n": 2234,
+        "n_out_of_scope": 728
+      },
+      "test": {
+        "handoff_precision": 0.8527,
+        "handoff_recall": 0.8728,
+        "handoff_f1": 0.8627,
+        "accuracy": 0.8584,
+        "recall_id_oos": 0.7574,
+        "recall_ood_oos": 0.997,
+        "in_scope_handed_off": 0.1565,
+        "in_scope_answered_top1_relevant": 0.699,
+        "in_scope_answered_top3_relevant": 0.779,
+        "n": 4076,
+        "n_out_of_scope": 2076
+      }
+    }
+  },
+  "never_hand_off": {
+    "test": {
+      "handoff_precision": 0.0,
+      "handoff_recall": 0.0,
+      "handoff_f1": 0.0,
+      "accuracy": 0.4907,
+      "recall_id_oos": 0.0,
+      "recall_ood_oos": 0.0,
+      "in_scope_handed_off": 0.0,
+      "in_scope_answered_top1_relevant": 0.7665,
+      "in_scope_answered_top3_relevant": 0.88,
+      "n": 4076,
+      "n_out_of_scope": 2076
+    }
+  },
+  "picked_on_valid": "either"
+}

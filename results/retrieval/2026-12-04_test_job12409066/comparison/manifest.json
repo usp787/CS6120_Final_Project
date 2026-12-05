@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "retrieval_comparison",
+  "configuration": {
+    "kb_version": "8f48eb73ccba49747ee065fb235b22f46c40e5fd3156190d8adf20ddd94363bb",
+    "split": "test",
+    "query_file_sha256": "822ef2fc1ee8da28ca051337df54d754da0412f7a511c2c38993488a2ec2a4ad",
+    "data_manifest_sha256": "993b68a7f69a08b055a011ddd3226895c2515df125d1f1440e2556127a9a7efd",
+    "candidate_k": 50,
+    "selected_query_ids_sha256": "0444fd9f3b65703dae8d4323c1e82bfecc2f8cbd9696f437921349f7ffd77d4f"
+  },
+  "implementation_sha256": {
+    "scripts/compare_retrieval.py": "f556732078897da257a2691667d5b6b9795b6254c1fc335ffdb7c3ff2ab9066b"
+  },
+  "files": {
+    "comparison.json": "a2832ca8a7442e52d13ababcc663b46eea719d48a9ef52fd1eb7f060a64d69bf",
+    "comparison.csv": "cd93c8e8f5e9620130a0bbf79db8ef22ee3757e5cda4c1dada9d0ccbef2e1078"
+  }
+}

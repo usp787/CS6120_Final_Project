@@ -7,8 +7,8 @@
   "candidate_k": 50,
   "selection": "qwen_bert_rerank: the highest dev MRR@10 (0.8488) among the 9 non-oracle configurations, by the rule fixed before the run (results/retrieval/2026-12-04_dev_job12403842)",
   "handoff": {
-    "min_classifier_confidence": null,
-    "min_reranker_score": null,
-    "rule": "pending: tuned on BANKING77-OOS valid by scripts/eval_handoff.py"
+    "min_classifier_confidence": 0.7364325091800562,
+    "min_reranker_score": -3.540457053184509,
+    "rule": "either: hand off when either signal is below its threshold. Picked and tuned on BANKING77-OOS valid (hand-off F1 0.777) by scripts/eval_handoff.py; test hand-off F1 0.863 (results/handoff/2026-12-04_job12409066)"
   }
 }

@@ -1,0 +1,26 @@
+{
+  "queries_file": "/scratch/zha.j/cs6120/retrieval/data_full/test.jsonl",
+  "queries_sha256": "822ef2fc1ee8da28ca051337df54d754da0412f7a511c2c38993488a2ec2a4ad",
+  "n": 3080,
+  "index": "/scratch/zha.j/cs6120/retrieval/indexes_full/qwen",
+  "index_manifest_sha256": "aa186d6b2cb0da9b74636228a8ee607c1a90f7f189dd8bebd0a35c772d61beb6",
+  "kb_version": "8f48eb73ccba49747ee065fb235b22f46c40e5fd3156190d8adf20ddd94363bb",
+  "classifier": "/scratch/zha.j/cs6120/retrieval/classifiers_full/distilbert_checkpoint",
+  "config": {
+    "schema_version": 1,
+    "backend": "qwen",
+    "intent_top_k": 3,
+    "rerank": true,
+    "top_k": 3,
+    "candidate_k": 50,
+    "selection": "qwen_bert_rerank: the highest dev MRR@10 (0.8488) among the 9 non-oracle configurations, by the rule fixed before the run (results/retrieval/2026-12-04_dev_job12403842)",
+    "handoff": {
+      "min_classifier_confidence": null,
+      "min_reranker_score": null,
+      "rule": "pending: tuned on BANKING77-OOS valid by scripts/eval_handoff.py"
+    }
+  },
+  "device": "cuda:0",
+  "seconds": 339.0,
+  "queries_per_second": 9.09
+}

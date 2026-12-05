@@ -1,0 +1,169 @@
+{
+  "backend": "qwen",
+  "split": "test",
+  "limit": null,
+  "query_scope": "all",
+  "full_split_queries": 3080,
+  "selected_query_ids_sha256": "0444fd9f3b65703dae8d4323c1e82bfecc2f8cbd9696f437921349f7ffd77d4f",
+  "filter_mode": "predicted",
+  "filter_configuration": {
+    "mode": "predicted",
+    "top_k": 3,
+    "min_confidence": 0.0,
+    "fallback": "unfiltered",
+    "include_untagged": false,
+    "oracle_is_diagnostic": false
+  },
+  "filter_counts": {
+    "applied": 3080,
+    "handoffs": 0
+  },
+  "prediction_metadata": {
+    "model_id": "distilbert-banking77-seed6120-epoch5",
+    "file_sha256": "2eba554a777aeb424962025adced60bc710bbd14c18428261208d62654c821e5",
+    "query_file_sha256": "822ef2fc1ee8da28ca051337df54d754da0412f7a511c2c38993488a2ec2a4ad",
+    "train_query_file_sha256": "4befc08a5d7123e2be5f9f787d21cb61e9805103c0b7a868c480fc7d22e52844",
+    "training_provenance": "Exporter-declared training split; not independently audited"
+  },
+  "oracle_is_diagnostic": false,
+  "reranker": {
+    "enabled": false
+  },
+  "kb_version": "8f48eb73ccba49747ee065fb235b22f46c40e5fd3156190d8adf20ddd94363bb",
+  "corpus_entries": 22124,
+  "candidate_k": 50,
+  "metrics": {
+    "queries": 3080,
+    "queries_with_relevant_faq": 3080,
+    "queries_without_relevant_faq": 0,
+    "coverage": 1.0,
+    "all_queries": {
+      "hit@1": 0.7353896103896104,
+      "hit@3": 0.9025974025974026,
+      "hit@10": 0.9594155844155844,
+      "hit@50": 0.9633116883116883,
+      "mrr@10": 0.8246071686250257
+    },
+    "covered_queries": {
+      "hit@1": 0.7353896103896104,
+      "recall@1": 0.16236040152958492,
+      "hit@3": 0.9025974025974026,
+      "recall@3": 0.41370270125428793,
+      "hit@10": 0.9594155844155844,
+      "recall@10": 0.7969847109310174,
+      "hit@50": 0.9633116883116883,
+      "recall@50": 0.8551911504478791,
+      "mrr@10": 0.8246071686250257
+    }
+  },
+  "initial_retrieval_metrics": {
+    "queries": 3080,
+    "queries_with_relevant_faq": 3080,
+    "queries_without_relevant_faq": 0,
+    "coverage": 1.0,
+    "all_queries": {
+      "hit@1": 0.7353896103896104,
+      "hit@3": 0.9025974025974026,
+      "hit@10": 0.9594155844155844,
+      "hit@50": 0.9633116883116883,
+      "mrr@10": 0.8246071686250257
+    },
+    "covered_queries": {
+      "hit@1": 0.7353896103896104,
+      "recall@1": 0.16236040152958492,
+      "hit@3": 0.9025974025974026,
+      "recall@3": 0.41370270125428793,
+      "hit@10": 0.9594155844155844,
+      "recall@10": 0.7969847109310174,
+      "hit@50": 0.9633116883116883,
+      "recall@50": 0.8551911504478791,
+      "mrr@10": 0.8246071686250257
+    }
+  },
+  "relevance_rule": "query.intent in entry.intents; a label proxy, not human answerability",
+  "timing": {
+    "device": "cuda:0",
+    "batch_size": 32,
+    "search_seconds": 6.095,
+    "queries_per_second": 505.30956159370123,
+    "note": "Warm batched throughput including reranking; excludes load/warm-up/output I/O. Not p95 latency."
+  },
+  "index_manifest_sha256": "aa186d6b2cb0da9b74636228a8ee607c1a90f7f189dd8bebd0a35c772d61beb6",
+  "data_manifest_sha256": "993b68a7f69a08b055a011ddd3226895c2515df125d1f1440e2556127a9a7efd",
+  "query_file_sha256": "822ef2fc1ee8da28ca051337df54d754da0412f7a511c2c38993488a2ec2a4ad",
+  "runtime_packages": {
+    "numpy": "2.5.5",
+    "faiss-cpu": "1.16.0",
+    "torch": "2.10.0",
+    "transformers": "5.24.0",
+    "sentence-transformers": "6.3.0",
+    "huggingface-hub": "2.4.0"
+  },
+  "faiss_isolated_process": false,
+  "index_configuration": {
+    "schema_version": 1,
+    "kind": "retrieval_index",
+    "backend": "qwen",
+    "filter_mode": "none",
+    "kb_version": "8f48eb73ccba49747ee065fb235b22f46c40e5fd3156190d8adf20ddd94363bb",
+    "n_entries": 22124,
+    "document_text": "question",
+    "config": {
+      "schema_version": 1,
+      "document_text": "question",
+      "candidate_k": 50,
+      "top_k": 3,
+      "batch_size": 32,
+      "max_seq_length": 256,
+      "bm25": {
+        "k1": 1.5,
+        "b": 0.75
+      },
+      "models": {
+        "minilm": {
+          "repo_id": "sentence-transformers/all-MiniLM-L6-v2",
+          "dimension": 384,
+          "query_prompt_name": null
+        },
+        "qwen": {
+          "repo_id": "Qwen/Qwen3-Embedding-0.6B",
+          "dimension": 1024,
+          "query_prompt_name": "query"
+        }
+      }
+    },
+    "source_data_manifest_sha256": "993b68a7f69a08b055a011ddd3226895c2515df125d1f1440e2556127a9a7efd",
+    "score_type": "cosine",
+    "model": {
+      "kind": "local",
+      "path": "/scratch/zha.j/cs6120/models/Qwen3-Embedding-0.6B",
+      "repo_id": "Qwen/Qwen3-Embedding-0.6B",
+      "fingerprint": "29782e38da8f50d372c32628b12673258009e2480304fda9fbc551ca1ef77ee8"
+    },
+    "dimension": 1024,
+    "query_prompt": "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:",
+    "normalized": true,
+    "dtype": "float32",
+    "device": "cuda:0",
+    "packages": {
+      "numpy": "2.5.5",
+      "faiss-cpu": "1.16.0",
+      "torch": "2.10.0",
+      "transformers": "5.24.0",
+      "sentence-transformers": "6.3.0",
+      "huggingface-hub": "2.4.0"
+    },
+    "build_seconds": 142.825,
+    "implementation_sha256": {
+      "assistant/retrieval_backends.py": "4e4662d177b2429078e6701acbaae7584649f61a4afb2b08a9b26c69e6ee0aa1",
+      "assistant/retrieval_data.py": "365a52cd788b91076f8a300949878209fb71cf0dd0ee3996dee906f32f9d6141",
+      "assistant/faiss_worker.py": "7407cb97e09df4c04f1a1b14f58def11ca68b34c3c8b99b39b94c87a4c65647f"
+    },
+    "files": {
+      "faq.jsonl": "8f48eb73ccba49747ee065fb235b22f46c40e5fd3156190d8adf20ddd94363bb",
+      "row_ids.json": "c32c05a3ecec0d18ea9562f7c2dccc406d9694372fcb71eade014b05a6633c15",
+      "index.faiss": "292677c6fe48dcdee4f31b33a870e2f46cc1e92c7f716940cc8d5ad4b73c4bf5",
+      "embeddings.npy": "7802cce564d3d26a81efd940703284a5e5086dc74c5cd5ce609ee152ac1fd00c"
+    }
+  }
+}
