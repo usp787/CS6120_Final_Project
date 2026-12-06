@@ -452,17 +452,19 @@ probabilities. The official test set and Explorer runtime have not been evaluate
 
 ## Running on Explorer
 
-Everything runs as SLURM jobs from the repo root on Explorer. Large files live in `/scratch/$USER/cs6120`. **Every GPU
-job has a 1.5-hour time limit (`--time=01:30:00`), whatever the partition**: the scripts set it, so don't pass a
-longer `--time`. The longest GPU job so far, the hand-off suite, took 68 minutes.
+Everything runs as SLURM jobs from the repo root on Explorer. Large files live in `/scratch/$USER/cs6120`. **GPU time
+limits, whatever the partition: 1 hour for the demo, 30 minutes for tests (smoke tests, `DEMO_TEST` runs, the
+first-start test), 1.5 hours for every other GPU job.** The scripts set them, so don't pass a longer `--time`. On
+12/06, 30-minute demo jobs got an H200 in under a minute with 63 H200 jobs pending; the A100 jobs waited 10–19
+minutes. The longest GPU job so far, the hand-off suite, took 68 minutes.
 
 | Step | Command | Runs on | What it does |
 |---|---|---|---|
 | 1. Models | `mkdir -p logs && sbatch slurm/fetch_models.slurm` | CPU (`short`), ~11 min | Downloads Qwen3-Embedding-0.6B, bge-reranker-v2-m3, DistilBERT and MiniLM, checks every file, and links the Qwen 3.8 27B weights (BANKING77 comes with the repo) |
 | 2. Python env | `sbatch slurm/build_rag_env.slurm` | CPU (`short`), ~12 min | Builds the env from `requirements.txt`, runs `scripts/check_rag_env.py`, writes `requirements-lock.txt` |
-| 3. Qwen smoke test | `sbatch slurm/serve_qwen.slurm` | H200 (`gpu-short`) | Starts Qwen, runs `scripts/smoke_qwen.py`, stops |
+| 3. Qwen smoke test | `sbatch slurm/serve_qwen.slurm` | H200 (`gpu-short`), 30 min | Starts Qwen, runs `scripts/smoke_qwen.py`, stops |
 | 4. Qwen server | `bash slurm/submit_qwen.sh h200 serve` | H200 (`gpu-short`), 1.5 h | Serves an OpenAI-compatible API; the job log prints the SSH tunnel command |
-| 5. Generation smoke test | `RUN_CMD='python scripts/smoke_generate.py' bash slurm/submit_qwen.sh h200 run` | H200 (`gpu-short`), ~5 min once compiled | Starts Qwen, checks grounded replies (JSON, citations, hand-off) and a burst of 32, stops |
+| 5. Generation smoke test | `RUN_CMD='python scripts/smoke_generate.py' bash slurm/submit_qwen.sh h200 run --time=00:30:00` | H200 (`gpu-short`), 30 min; ~5 min once compiled | Starts Qwen, checks grounded replies (JSON, citations, hand-off) and a burst of 32, stops |
 | 6. Generation evaluation | `RUN_CMD='python scripts/eval_generation.py' bash slurm/submit_qwen.sh h200 run` | H200 (`gpu-short`), ~7 min | Starts Qwen, generates replies for the 840 test items, writes `replies.jsonl`, `summary.json` and `handrate.csv` to `/scratch/$USER/cs6120/run/gen_eval_<job>_items_v1/`, stops. Add `--items data/gen_eval/dev.jsonl` for the dev set, or `--prompt v2` for another prompt version |
 
 The full pipeline (12/04) adds these steps, in order:
@@ -473,8 +475,8 @@ The full pipeline (12/04) adds these steps, in order:
 | 8. Retrieval suite | `sbatch slurm/retrieval_suite.slurm` | H200, ~1 h | Data with the core FAQ; TF-IDF and DistilBERT on the shared split; BM25, MiniLM and Qwen indexes; 10 dev configurations compared |
 | 9. Hand-off and test | `sbatch slurm/handoff_suite.slurm` | H200, ~1 h | BANKING77-OOS thresholds (50-intent classifier, FAQ without the 27 held-out intents); frozen test-split retrieval |
 | 10. End-to-end evaluation | `RUN_CMD='python scripts/eval_end_to_end.py --retrieved ... --faq ...' bash slurm/submit_qwen.sh h200 run` | H200, ~35 min | Grounded and closed-book replies for all 3,080 test queries, the LLM as a second hand-off guard, the LLM faithfulness judge |
-| 11. Demo | `sbatch slurm/demo_apptainer.slurm` | H200, 1.5 h (`--partition=gpu` for the other queue) | Runs the Docker images with Apptainer: vLLM serves Qwen, the app serves the UI on port 7860; the log prints the SSH tunnel command. `DEMO_TEST=1` stops after `scripts/demo_check.py` and its rehearsal questions. For the TA check, `bash slurm/submit_demo.sh` queues it on an H200 and an A100 in both partitions and keeps the first job to start; see [docs/demo_runbook.md](docs/demo_runbook.md) |
-| 12. First-start test | `CT_DIR=/scratch/$USER/cs6120/sif_test/cold ONLY=app sbatch slurm/pull_images.slurm`, then `sbatch --dependency=afterok:<job> slurm/test_cold_setup.slurm` | CPU, then A100, ~30 min | The published app image sets itself up from an empty folder, as `docker compose up` does on a new machine, and the job compares the result with the evaluation's files |
+| 11. Demo | `sbatch slurm/demo_apptainer.slurm` | H200, 1 h (`--partition=gpu` for the other queue) | Runs the Docker images with Apptainer: vLLM serves Qwen, the app serves the UI on port 7860; the log prints the SSH tunnel command. `DEMO_TEST=1 sbatch --time=00:30:00 ...` stops after `scripts/demo_check.py` and its rehearsal questions. For the TA check, `bash slurm/submit_demo.sh` queues it on an H200 and an A100 in both partitions and keeps the first job to start; see [docs/demo_runbook.md](docs/demo_runbook.md) |
+| 12. First-start test | `CT_DIR=/scratch/$USER/cs6120/sif_test/cold ONLY=app sbatch slurm/pull_images.slurm`, then `sbatch --dependency=afterok:<job> slurm/test_cold_setup.slurm` | CPU, then A100 (30 min) | The published app image sets itself up from an empty folder, as `docker compose up` does on a new machine, and the job compares the result with the evaluation's files |
 
 For an A100 80GB instead, use `a100` in place of `h200`.
 

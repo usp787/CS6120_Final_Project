@@ -133,7 +133,7 @@ GPU memory utilisation is 0.90 in the venv launch and 0.80 in the container. The
 - **CPU work:** run it as jobs on partition `short` (account default), not on the login node or GPU nodes.
 - **GPU jobs:**
   - **Ask the user before each one.** The demo test is
-    `DEMO_TEST=1 sbatch --partition=gpu --time=01:00:00 slurm/demo_apptainer.slurm` from the repo root.
+    `DEMO_TEST=1 sbatch --partition=gpu --time=00:30:00 slurm/demo_apptainer.slurm` from the repo root.
   - H200 nodes often run out of memory before GPUs, so a 128 GB request may queue.
   - Never generate fake GPU load to avoid the idle monitor.
 - **Leave other files alone:** don't change or delete `~/.local`, other files in `/home/zha.j`, or anything on

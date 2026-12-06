@@ -41,14 +41,15 @@ The app's routes: `/` (UI), `/faq/<id>` (the page each citation links to), `POST
 
 ## On the day
 
-**About 45 minutes before the check**, on Explorer's login node, from the repo root:
+**About 30 minutes before the check**, on Explorer's login node, from the repo root:
 
 ```bash
 bash slurm/submit_demo.sh
 ```
 
 The script:
-- queues the demo four ways: H200 and A100 80GB, each in gpu-short and in gpu, 1.5 h each;
+- queues the demo four ways: H200 and A100 80GB, each in gpu-short and in gpu, 1 h each (30 min for a `DEMO_TEST=1`
+  rehearsal);
 - keeps the first job that starts and cancels the other three;
 - waits for the start-up checks and prints the tunnel command.
 
@@ -57,11 +58,13 @@ H200 jobs waited over 45 minutes while the `gpu` partition's A100 started after 
 take 8–16 s instead of 3–11 s. With a GPU booking instead: `sbatch --reservation=<name> slurm/demo_apptainer.slurm`,
 adding any partition or account the approval email names.
 
-**Plan for the check to end within an hour of the job starting.** On public GPU nodes, Research Computing's IdleBot
-emails after 15 minutes of an under-used GPU and cancels the job after an hour of it. A demo waiting for questions
-barely uses its GPU, and asking a question now and then doesn't change that: each one uses the GPU for seconds. Don't
-send questions in a loop to keep it busy, which is the fake load we ruled out. So:
-- don't run the script much earlier than 45 minutes before the check;
+**Plan for the check to end within an hour of the job starting.** That is the job's time limit, and a running job's
+limit can't be raised. On 12/06 a GPU was free at once for the H200 jobs, but the start-up on that node took 21
+minutes; the A100 jobs queued 10–19 minutes and were ready about 3 minutes after starting. On public GPU nodes,
+Research Computing's IdleBot emails after 15 minutes of an under-used GPU and cancels the job after an hour of it. A
+demo waiting for questions barely uses its GPU, and asking a question now and then doesn't change that: each one uses
+the GPU for seconds. Don't send questions in a loop to keep it busy, which is the fake load we ruled out. So:
+- don't run the script much earlier than 30 minutes before the check;
 - if the TA's time is uncertain, ask Research Computing beforehand to exempt that window
   ([email draft](#appendix-a-booking-the-gpu));
 - if the job is cancelled anyway, run `bash slurm/submit_demo.sh` again (4–13 minutes once a GPU is free).
@@ -200,6 +203,10 @@ is known:
 | 12418113 | H200 | the app image's own assets, built from nothing (job 12418112) | 188 s | unpack 91 s; cache hit, vLLM 95 s; app 416 s; passed |
 | 12429830 | H200 | this script, node d4055 | — | failed after 2.5 min: `CUDA driver initialization failed` inside the container (a faulty GPU) |
 | 12432188 | A100 80GB | this script, `gpu` partition, 1.5 h | 177 s | queued 7 min; unpack 34 s; cache hit, vLLM 140 s; app 35 s; demo ready at 212 s; passed, used from a laptop |
+| 12450508 | H200 | 30-min limit, `gpu-short`, d4055 | 817 s | queued 39 s; unpack 374 s and app 445 s, sharing the node with 12450509; demo ready at 21 min; served 5 min, checks passed |
+| 12450509 | H200 | 30-min limit, `gpu`, same node and time | 817 s | queued 39 s; its app couldn't bind port 7860, taken by 12450508's app (two demo jobs on one node need different `APP_PORT`s) |
+| 12450899 | A100 80GB | 30-min limit, `gpu-short` | 165 s | queued 9.6 min; unpack 37 s; cache hit, vLLM 125 s; demo ready at 201 s; served 5 min, checks passed |
+| 12450901 | A100 80GB | 30-min limit, `gpu`, `APP_PORT=7861` | 163 s | queued 18.7 min; demo ready at 198 s; served 5 min, checks passed |
 
 Job 12418112 set the published app image up from an empty folder in 137 s on an A100: models downloaded in 16 s, FAQ
 snapshot 4 s, index 51 s, DistilBERT 50 s. The FAQ snapshot (kb `8f48eb73…`, 22,124 entries) and the splits match the
