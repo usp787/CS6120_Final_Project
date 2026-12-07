@@ -5,7 +5,7 @@ The presentation itself is a short intro (at most 3 minutes). The TA then looks 
 questions; [ta_qa_factsheet.md](ta_qa_factsheet.md) covers the questions.
 
 **Decided 12/05:**
-- On the day we queue the demo on Explorer four ways and keep the first job that starts ([On the day](#on-the-day)).
+- On the day we queue the demo on Explorer on an H200 and an A100 and keep the first job that starts ([On the day](#on-the-day)).
 - The review is in person. The TA types on the presenter's laptop if the TA agrees (we're asking); otherwise the
   presenter types ([Access for the TA](#access-for-the-ta)).
 - The GPU booking app isn't available to us ([Appendix A](#appendix-a-booking-the-gpu)).
@@ -28,7 +28,7 @@ The app's routes: `/` (UI), `/faq/<id>` (the page each citation links to), `POST
 1. **Update the checkout:** `cd ~/cs6120/CS6120_Final_Project && git pull`.
 2. **Check the images:** `ls -l /scratch/$USER/cs6120/containers/` should list `app.sif` and `vllm.sif`. If either is
    missing, run `sbatch slurm/pull_images.slurm` (CPU, under an hour).
-3. **Rehearse:** run `DEMO_TEST=1 bash slurm/submit_demo.sh` (the same four-way queueing as on the day).
+3. **Rehearse:** run `DEMO_TEST=1 bash slurm/submit_demo.sh` (the same queueing as on the day).
    - `logs/demo_<job>.out` must end with `DEMO_TEST passed`.
    - Read `/scratch/$USER/cs6120/run/demo_check_<job>/demo_questions.md`, the answers to the question script below.
      A **bold** outcome means the demo did something other than what we expected. Decide whether to show that
@@ -48,10 +48,16 @@ bash slurm/submit_demo.sh
 ```
 
 The script:
-- queues the demo four ways: H200 and A100 80GB, each in gpu-short and in gpu, 1 h each (30 min for a `DEMO_TEST=1`
-  rehearsal);
-- keeps the first job that starts and cancels the other three;
+- queues the demo twice, on an H200 and on an A100 80GB, each able to start in gpu-short or in gpu
+  (`--partition=gpu-short,gpu`), 1 h each (30 min for a `DEMO_TEST=1` rehearsal);
+- keeps the first job that starts and cancels the other;
 - waits for the start-up checks and prints the tunnel command.
+
+Until 12/07 it queued four jobs, one per GPU type and partition. Both partitions share the same nodes, so two of
+them could start together on one node, and then cancelling one killed the other: when one of your jobs ends,
+Explorer's epilog kills all your processes on that node unless it sees another job of yours there, and on 12/07 it
+missed (cancelling 12478898 SIGKILLed 12478896 on d1028 23 s after it started). An H200 job and an A100 job never
+share a node. For the same reason, **run no other GPU job while the demo is up.**
 
 Leave its window open; Ctrl-C stops only the waiting, not the jobs. **Queue time is the biggest risk.** On 12/05 the
 H200 jobs waited over 45 minutes while the `gpu` partition's A100 started after 7. Either GPU is fine: A100 replies
